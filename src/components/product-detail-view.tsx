@@ -340,11 +340,11 @@ export function ProductDetailView({
             <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2.5">
                 <span className="font-mono font-bold text-[10px] px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                  V1 MANUAL PAY
+                  PAY ON DELIVERY
                 </span>
                 <span className="text-foreground leading-tight">
                   Pay via <strong className="text-emerald-400">Cash on Delivery</strong> or{" "}
-                  <strong className="text-cyan-400">Manual Bank Transfer</strong> — zero upfront card risk.
+                  <strong className="text-cyan-400">Bank Transfer</strong> across the UAE.
                 </span>
               </div>
             </div>

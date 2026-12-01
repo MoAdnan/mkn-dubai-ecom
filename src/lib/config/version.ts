@@ -52,3 +52,4 @@ export function formatPaymentMethodLabel(method?: string | null): string {
       return "Manual Payment";
   }
 }
+

@@ -36,3 +36,4 @@ export interface PaymentGateway {
     amountFils: number
   ): Promise<{ success: boolean; refundId: string }>;
 }
+

@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           <p>
             {PAYMENT_FEATURES.onlinePaymentsEnabled
               ? "Payment card credentials are encrypted and processed directly by our PCI-DSS Level 1 certified payment gateway (Stripe). MKN Electronics never stores raw credit or debit card numbers on its servers."
-              : "In v1, MKN Electronics operates strictly with manual payment collection (Cash on Delivery and verified Bank/Showroom Settlement). We do not collect, process, or store credit or debit card numbers online. Online gateway integration is reserved for v2."}
+              : "MKN Electronics collects payments via Cash on Delivery or verified Bank/Showroom Settlement. We do not collect, process, or store credit or debit card numbers online."}
           </p>
         </div>
 

@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
 import { formatAED, aedToFils } from "@/lib/utils";
-import { PAYMENT_FEATURES, STORE_VERSION, type PaymentMethod } from "@/lib/config/version";
+import { PAYMENT_FEATURES, type PaymentMethod } from "@/lib/config/version";
 import { processCheckoutAction } from "@/app/actions/checkout";
 import { getCurrentUserAction } from "@/app/actions/auth";
 import { getUserAddressesAction } from "@/app/actions/addresses";
@@ -909,11 +909,7 @@ function CheckoutForm() {
                   <span className="w-6 h-6 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-mono flex items-center justify-center font-bold">
                     3
                   </span>
-                  <span>
-                    {PAYMENT_FEATURES.onlinePaymentsEnabled
-                      ? "Payment Method"
-                      : "Manual Payment Method (v1)"}
-                  </span>
+                  <span>Payment Method</span>
                 </h2>
 
                 {!PAYMENT_FEATURES.onlinePaymentsEnabled && (
@@ -926,7 +922,7 @@ function CheckoutForm() {
 
               {!PAYMENT_FEATURES.onlinePaymentsEnabled && (
                 <div className="p-3 rounded-xl bg-muted/40 border border-border/60 text-[11px] text-muted-foreground leading-relaxed">
-                  In <strong className="text-foreground">v1</strong>, online card/bank gateway integration is intentionally disabled for security & manual reconciliation. Orders are placed immediately and marked as <strong className="text-amber-400">Pending Manual Payment</strong> until collected upon delivery or confirmed by our team. Online payments will launch in <strong className="text-foreground">v2</strong>.
+                  Choose your preferred payment option below. Your order is reserved immediately and marked as <strong className="text-amber-400">Pending Payment</strong> until collected upon delivery or confirmed by our Dubai team.
                 </div>
               )}
 
@@ -1448,8 +1444,8 @@ export default function CheckoutPage() {
           </span>
           <span className="text-xs font-mono font-normal text-muted-foreground px-2 py-0.5 rounded bg-muted">
             {PAYMENT_FEATURES.onlinePaymentsEnabled
-              ? "SSL 256-Bit Encrypted (v2)"
-              : `Manual Payment Only (${STORE_VERSION})`}
+              ? "SSL 256-Bit Encrypted"
+              : "Pay on Delivery or Bank Transfer"}
           </span>
         </h1>
       </div>

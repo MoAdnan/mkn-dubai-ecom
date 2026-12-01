@@ -49,3 +49,4 @@ export class ManualTransferGateway implements PaymentGateway {
     return { success: true, refundId: `manual_transfer_refund_${Date.now()}` };
   }
 }
+
