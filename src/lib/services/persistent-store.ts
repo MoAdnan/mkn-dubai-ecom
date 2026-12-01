@@ -23,10 +23,13 @@ export interface StoredOrder {
   shippingFils: number;
   discountFils: number;
   totalFils: number;
-  paymentMethod: "card_stripe" | "cod" | "tabby";
-  paymentStatus: "paid" | "pending" | "refunded";
+  paymentMethod: "cod" | "manual_transfer" | "card_stripe" | "tabby";
+  paymentStatus: "pending" | "paid" | "refunded";
+  paymentReference?: string;
+  paymentVerifiedAt?: string;
   cardLast4?: string;
   cardBrand?: string;
+  storeVersion?: "v1" | "v2";
   orderStatus: "pending" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
   trackingNumber: string;
   courierName: string;
@@ -223,8 +226,36 @@ export function updateStoredOrderStatus(
     if (trackingNumber !== undefined) {
       order.trackingNumber = trackingNumber;
     }
-    if (status === "delivered" && order.paymentMethod === "cod") {
+    if (
+      status === "delivered" &&
+      (order.paymentMethod === "cod" || order.paymentMethod === "manual_transfer")
+    ) {
       order.paymentStatus = "paid";
+      order.paymentVerifiedAt = order.paymentVerifiedAt || new Date().toISOString();
+    }
+    saveStoreData(data);
+  }
+
+  return data.orders;
+}
+
+export function updateStoredOrderPaymentStatus(
+  orderId: string,
+  paymentStatus: StoredOrder["paymentStatus"],
+  paymentReference?: string
+): StoredOrder[] {
+  const data = getStoreData();
+  const order = data.orders.find((o) => o.id === orderId || o.orderNumber === orderId);
+
+  if (order) {
+    order.paymentStatus = paymentStatus;
+    if (paymentReference !== undefined) {
+      order.paymentReference = paymentReference;
+    }
+    if (paymentStatus === "paid") {
+      order.paymentVerifiedAt = new Date().toISOString();
+    } else if (paymentStatus === "pending") {
+      order.paymentVerifiedAt = undefined;
     }
     saveStoreData(data);
   }

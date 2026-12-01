@@ -3,6 +3,12 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { calculateUAEOrderTax } from "@/lib/invoice/tax-engine";
+import {
+  STORE_VERSION,
+  PAYMENT_FEATURES,
+  isOnlinePaymentMethod,
+  formatPaymentMethodLabel,
+} from "@/lib/config/version";
 import { getPaymentGateway } from "@/lib/payments/gateway";
 import {
   getStoredProducts,
@@ -47,7 +53,7 @@ const CheckoutSchema = z.object({
     .refine((val) => !val || /^\d{15}$/.test(val.trim()), "FTA TRN must be exactly 15 numeric digits"),
   companyName: z.string().optional(),
   deliveryMethod: z.enum(["standard", "express"]),
-  paymentMethod: z.enum(["card_stripe", "cod", "tabby"]),
+  paymentMethod: z.enum(["cod", "manual_transfer", "card_stripe", "tabby"]),
   couponCode: z.string().optional(),
   cardDetails: z
     .object({
@@ -86,6 +92,13 @@ export async function processCheckoutAction(input: CheckoutInput) {
     throw new Error(firstIssue?.message || "Invalid checkout details provided.");
   }
   const validated = result.data;
+
+  // Enforce V1 / V2 payment gateway separation
+  if (!PAYMENT_FEATURES.onlinePaymentsEnabled && isOnlinePaymentMethod(validated.paymentMethod)) {
+    throw new Error(
+      "Online payment gateways are disabled in v1. Payments are received manually via Cash on Delivery or Bank Transfer; online gateways are planned for v2."
+    );
+  }
 
   // 2. Resolve items & prices securely on server from Supabase and persistent store
   const allLiveProducts = await getProducts();
@@ -169,11 +182,11 @@ export async function processCheckoutAction(input: CheckoutInput) {
   const orderNumber = `MKN-${currentYear}-${randomSuffix}`;
   const invoiceNumber = `INV-${currentYear}-${randomSuffix}`;
 
-  // 7. Validate Card Details & Process Payment
+  // 7. V2-Only Online Card Validation (Disabled in v1)
   let cardLast4: string | undefined = undefined;
   let cardBrand: string | undefined = undefined;
 
-  if (validated.paymentMethod === "card_stripe") {
+  if (PAYMENT_FEATURES.onlinePaymentsEnabled && validated.paymentMethod === "card_stripe") {
     if (!validated.cardDetails) {
       throw new Error("Credit/Debit Card payment details are required to complete this order.");
     }
@@ -216,7 +229,7 @@ export async function processCheckoutAction(input: CheckoutInput) {
     }
   }
 
-  // 8. Initialize Payment Intent via Payment Gateway
+  // 8. Initialize Payment Record (V1 Manual Collection vs V2 Online Gateway)
   const gateway = getPaymentGateway(validated.paymentMethod);
   const paymentResult = await gateway.createPaymentIntent({
     orderId: orderNumber,
@@ -228,10 +241,18 @@ export async function processCheckoutAction(input: CheckoutInput) {
     metadata: {
       invoiceNumber,
       emirate: validated.emirate,
+      storeVersion: STORE_VERSION,
       cardLast4: cardLast4 || "",
       cardBrand: cardBrand || "",
     },
   });
+
+  // In v1, all orders are pending manual payment confirmation until collected/verified.
+  const initialPaymentStatus: "pending" | "paid" =
+    PAYMENT_FEATURES.onlinePaymentsEnabled &&
+    (validated.paymentMethod === "card_stripe" || validated.paymentMethod === "tabby")
+      ? "paid"
+      : "pending";
 
   // 9. PERSIST THE REAL ORDER & TAX INVOICE
   const now = new Date();
@@ -266,9 +287,11 @@ export async function processCheckoutAction(input: CheckoutInput) {
     discountFils: taxSummary.discountFils,
     totalFils: taxSummary.totalFils,
     paymentMethod: validated.paymentMethod,
-    paymentStatus: (validated.paymentMethod === "card_stripe" || validated.paymentMethod === "tabby") ? "paid" : "pending",
+    paymentStatus: initialPaymentStatus,
+    paymentReference: paymentResult.transactionId,
     cardLast4,
     cardBrand,
+    storeVersion: STORE_VERSION,
     orderStatus: "processing",
     trackingNumber: `${validated.emirate.slice(0, 3).toUpperCase()}-EXP-${randomSuffix}`,
     courierName:
@@ -281,7 +304,7 @@ export async function processCheckoutAction(input: CheckoutInput) {
     customerTRN: validated.customerTRN,
   });
 
-  // 9. Reduce product stock inventory immediately
+  // 10. Reduce product stock inventory immediately
   reduceProductStock(
     validated.items.map((it) => ({
       productId: it.productId,
@@ -295,6 +318,10 @@ export async function processCheckoutAction(input: CheckoutInput) {
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (serviceKey && serviceKey !== "dummy-service-role-key" && !serviceKey.startsWith("dummy")) {
       const supabase = createAdminClient();
+      const dbPaymentMethod =
+        validated.paymentMethod === "manual_transfer" || validated.paymentMethod === "tabby"
+          ? "cod"
+          : validated.paymentMethod;
       await (supabase.from("orders") as any).insert({
         order_number: orderNumber,
         guest_name: validated.fullName,
@@ -313,14 +340,15 @@ export async function processCheckoutAction(input: CheckoutInput) {
         discount_fils: taxSummary.discountFils,
         total_fils: taxSummary.totalFils,
         currency: "AED",
-        payment_method: validated.paymentMethod,
-        payment_status: validated.paymentMethod === "card_stripe" ? "paid" : "pending",
+        payment_method: dbPaymentMethod,
+        payment_status: initialPaymentStatus,
         order_status: "processing",
         tracking_number: `${validated.emirate.slice(0, 3).toUpperCase()}-EXP-${randomSuffix}`,
         courier_name:
           validated.deliveryMethod === "express"
             ? "Dubai Same-Day Express"
             : "Emirates Standard Courier",
+        internal_notes: `[${STORE_VERSION.toUpperCase()}] Payment Method: ${formatPaymentMethodLabel(validated.paymentMethod)} (${paymentResult.transactionId})`,
       });
     }
   } catch (supabaseErr) {
@@ -338,6 +366,7 @@ export async function processCheckoutAction(input: CheckoutInput) {
 
   return {
     success: true,
+    storeVersion: STORE_VERSION,
     orderNumber,
     invoiceNumber,
     totalFils: taxSummary.totalFils,
@@ -346,6 +375,7 @@ export async function processCheckoutAction(input: CheckoutInput) {
     shippingFils: taxSummary.shippingFils,
     discountFils: taxSummary.discountFils,
     paymentMethod: validated.paymentMethod,
+    paymentStatus: initialPaymentStatus,
     paymentResult,
     invoiceType: taxSummary.invoiceType,
   };

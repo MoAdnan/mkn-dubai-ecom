@@ -6,10 +6,12 @@ import {
   getStoredOrders,
   getStoredOrderByNumber,
   updateStoredOrderStatus,
+  updateStoredOrderPaymentStatus,
   getStoredInvoices,
   type StoredOrder,
   type StoredInvoice,
 } from "@/lib/services/persistent-store";
+import { createAdminClient } from "@/lib/supabase/server";
 
 export async function getAdminOrdersAction(): Promise<StoredOrder[]> {
   return getStoredOrders();
@@ -31,6 +33,46 @@ export async function updateOrderStatusAction(
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
   revalidatePath("/account/orders");
+  return updated;
+}
+
+/**
+ * V1 Manual Payment Verification:
+ * Allows admin to record manual payment receipt (Cash on Delivery, Bank Transfer, or Store cash)
+ * or mark refunded. Updates both local store and Supabase orders table.
+ */
+export async function updateOrderPaymentStatusAction(
+  orderId: string,
+  paymentStatus: StoredOrder["paymentStatus"],
+  paymentReference?: string
+): Promise<StoredOrder[]> {
+  const updated = updateStoredOrderPaymentStatus(orderId, paymentStatus, paymentReference);
+  const target = updated.find((o) => o.id === orderId || o.orderNumber === orderId);
+
+  try {
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (
+      target &&
+      serviceKey &&
+      serviceKey !== "dummy-service-role-key" &&
+      !serviceKey.startsWith("dummy")
+    ) {
+      const supabase = createAdminClient();
+      await (supabase.from("orders") as any)
+        .update({
+          payment_status: paymentStatus,
+          ...(paymentReference ? { internal_notes: `Manual Payment Ref: ${paymentReference}` } : {}),
+        })
+        .eq("order_number", target.orderNumber);
+    }
+  } catch (err) {
+    console.warn("Supabase payment status sync note:", err);
+  }
+
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+  revalidatePath("/account/orders");
+  revalidatePath("/account");
   return updated;
 }
 

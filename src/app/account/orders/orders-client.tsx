@@ -21,6 +21,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { formatAED } from "@/lib/utils";
+import { formatPaymentMethodLabel } from "@/lib/config/version";
 import { generateTaxInvoicePDF } from "@/lib/invoice/generate-pdf";
 import { useCart } from "@/components/cart-provider";
 import type { StoredOrder } from "@/lib/services/persistent-store";
@@ -396,13 +397,23 @@ export function CustomerOrdersClient({ initialOrders }: CustomerOrdersClientProp
                             <CreditCard className="w-3.5 h-3.5 text-cyan-400" />
                             <span>Payment & Billing</span>
                           </span>
-                          <p className="text-muted-foreground capitalize">
-                            Method: {order.paymentMethod.replace("_", " ")}
+                          <p className="text-muted-foreground">
+                            Method: <span className="text-foreground font-medium">{formatPaymentMethodLabel(order.paymentMethod)}</span>
                           </p>
                           <p className="text-muted-foreground">
                             Payment Status:{" "}
-                            <span className="font-bold text-emerald-400 uppercase">
-                              {order.paymentStatus}
+                            <span
+                              className={`font-bold uppercase ${
+                                order.paymentStatus === "paid"
+                                  ? "text-emerald-400"
+                                  : order.paymentStatus === "refunded"
+                                  ? "text-rose-400"
+                                  : "text-amber-400"
+                              }`}
+                            >
+                              {order.paymentStatus === "pending"
+                                ? "Pending Manual Collection"
+                                : order.paymentStatus}
                             </span>
                           </p>
                           <p className="text-muted-foreground font-mono">

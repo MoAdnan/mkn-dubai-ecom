@@ -14,6 +14,7 @@ import {
   CreditCard,
   Building2,
 } from "lucide-react";
+import { PAYMENT_FEATURES } from "@/lib/config/version";
 
 export function Footer() {
   const [currentYear, setCurrentYear] = React.useState<number>(2026);
@@ -235,12 +236,25 @@ export function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center md:justify-end gap-2 text-xs">
-            <span className="px-2.5 py-1 rounded-md bg-background border border-border/60 font-mono text-[11px]">
-              Visa / Mastercard
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-background border border-border/60 font-mono text-[11px]">
-              Apple Pay
-            </span>
+            {PAYMENT_FEATURES.onlinePaymentsEnabled ? (
+              <>
+                <span className="px-2.5 py-1 rounded-md bg-background border border-border/60 font-mono text-[11px]">
+                  Visa / Mastercard
+                </span>
+                <span className="px-2.5 py-1 rounded-md bg-background border border-border/60 font-mono text-[11px]">
+                  Apple Pay
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="px-2.5 py-1 rounded-md bg-background border border-border/60 font-mono text-[11px]">
+                  Manual Bank Transfer
+                </span>
+                <span className="px-2.5 py-1 rounded-md bg-background border border-border/60 font-mono text-[11px]">
+                  Showroom Settlement
+                </span>
+              </>
+            )}
             <span className="px-2.5 py-1 rounded-md bg-background border border-border/60 font-mono text-[11px]">
               Cash on Delivery (COD)
             </span>

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { formatAED } from "@/lib/utils";
+import { formatPaymentMethodLabel } from "@/lib/config/version";
 import { generateTaxInvoicePDF } from "@/lib/invoice/generate-pdf";
 import type { StoredOrder } from "@/lib/services/persistent-store";
 
@@ -40,7 +41,8 @@ export function OrderConfirmationClient({
   const displayOrderNumber = order?.orderNumber || orderNumber;
   const invoiceNumber = order?.invoiceNumber || `INV-${orderNumber.replace("MKN-", "")}`;
   const totalFils = order?.totalFils || 469900;
-  const paymentMethod = order?.paymentMethod || "card_stripe";
+  const paymentMethod = order?.paymentMethod || "cod";
+  const paymentStatus = order?.paymentStatus || "pending";
 
   const handleDownloadInvoice = () => {
     const customer = {
@@ -138,8 +140,17 @@ export function OrderConfirmationClient({
 
         <div className="space-y-1">
           <span className="text-muted-foreground block">Payment Method</span>
-          <span className="font-semibold text-foreground capitalize">
-            {paymentMethod === "cod" ? "Cash on Delivery" : "Card (Stripe)"}
+          <span className="font-semibold text-foreground block">
+            {formatPaymentMethodLabel(paymentMethod)}
+          </span>
+          <span
+            className={`inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+              paymentStatus === "paid"
+                ? "bg-emerald-500/15 text-emerald-400"
+                : "bg-amber-500/15 text-amber-400"
+            }`}
+          >
+            {paymentStatus === "paid" ? "Paid" : "Pending Manual Payment"}
           </span>
         </div>
 

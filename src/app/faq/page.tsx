@@ -1,5 +1,6 @@
 import * as React from "react";
 import type { Metadata } from "next";
+import { PAYMENT_FEATURES } from "@/lib/config/version";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions | MKN Electronics Dubai",
@@ -25,7 +26,9 @@ const FAQS = [
   },
   {
     q: "What payment methods are supported?",
-    a: "We accept Visa, Mastercard, Apple Pay via our 256-bit SSL encrypted Stripe gateway, as well as Cash on Delivery (COD) across all seven Emirates.",
+    a: PAYMENT_FEATURES.onlinePaymentsEnabled
+      ? "We accept Visa, Mastercard, Apple Pay via our 256-bit SSL encrypted Stripe gateway, Tabby Pay in 4, as well as Cash on Delivery (COD) across all seven Emirates."
+      : "In v1, all orders use manual payment collection for complete transaction safety: Cash on Delivery (COD) across all seven Emirates, Manual UAE Bank Transfer, or settlement at our Deira, Dubai showroom. Online card and installment gateways are planned for v2.",
   },
   {
     q: "What is your return policy for electronics?",

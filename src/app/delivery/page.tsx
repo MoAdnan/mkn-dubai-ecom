@@ -58,7 +58,7 @@ export default function DeliveryPage() {
         </h3>
         <ul className="space-y-2 text-muted-foreground list-disc pl-4 leading-relaxed">
           <li>High-value gadgets (above AED 2,000) require an SMS One-Time Passcode (OTP) verification upon delivery.</li>
-          <li>For Cash on Delivery orders, courier accepts cash (exact change appreciated) or contactless card tap on mobile POS terminal.</li>
+          <li>For Cash on Delivery orders, courier collects cash directly upon inspection of your sealed package.</li>
           <li>Real-time GPS tracking link sent via SMS once shipment departs Al Quoz fulfillment warehouse.</li>
         </ul>
       </div>

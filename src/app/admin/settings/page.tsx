@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Settings, Save, CheckCircle2, ShieldCheck, Building2 } from "lucide-react";
+import { Settings, Save, CheckCircle2, ShieldCheck, Building2, Lock } from "lucide-react";
+import { PAYMENT_FEATURES, STORE_VERSION } from "@/lib/config/version";
 
 export default function AdminSettingsPage() {
   const [storeName, setStoreName] = React.useState("MKN Electronics L.L.C.");
@@ -12,8 +13,10 @@ export default function AdminSettingsPage() {
   const [freeShippingThresholdAED, setFreeShippingThresholdAED] = React.useState(250);
   const [standardDeliveryFeeAED, setStandardDeliveryFeeAED] = React.useState(20);
   const [expressDeliveryFeeAED, setExpressDeliveryFeeAED] = React.useState(35);
-  const [stripeEnabled, setStripeEnabled] = React.useState(true);
   const [codEnabled, setCodEnabled] = React.useState(true);
+  const [manualTransferEnabled, setManualTransferEnabled] = React.useState(true);
+  const [stripeEnabled, setStripeEnabled] = React.useState(PAYMENT_FEATURES.stripeEnabled);
+  const [tabbyEnabled, setTabbyEnabled] = React.useState(PAYMENT_FEATURES.tabbyEnabled);
   const [telrEnabled, setTelrEnabled] = React.useState(false);
   const [saved, setSaved] = React.useState(false);
 
@@ -132,30 +135,35 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        {/* 3. Payment Gateways Toggle */}
+        {/* 3. V1 vs V2 Payment Mode Separation */}
         <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-4">
-          <h2 className="font-heading font-bold text-sm text-foreground">
-            Enabled Payment Gateways
-          </h2>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="font-heading font-bold text-sm text-foreground">
+                Payment Configuration (v1 Manual vs v2 Online Gateways)
+              </h2>
+              <p className="text-[11px] text-muted-foreground">
+                Active Release Mode: <strong className="text-cyan-400 font-mono uppercase">{STORE_VERSION}</strong>{" "}
+                {PAYMENT_FEATURES.onlinePaymentsEnabled
+                  ? "(Online Payment Gateways Active)"
+                  : "(Manual Payment Collection Only — Online Gateways Disabled)"}
+              </p>
+            </div>
+            <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 w-fit">
+              {PAYMENT_FEATURES.onlinePaymentsEnabled ? "V2 ONLINE MODE" : "V1 SAFE MANUAL MODE"}
+            </span>
+          </div>
 
           <div className="space-y-3">
+            {/* V1 Active Manual Methods */}
             <label className="flex items-center justify-between p-3 rounded-xl bg-muted/30 border border-border/60 cursor-pointer">
               <div>
-                <span className="font-semibold text-foreground block">Stripe Gateway</span>
-                <span className="text-[11px] text-muted-foreground">Visa, Mastercard, Apple Pay</span>
-              </div>
-              <input
-                type="checkbox"
-                checked={stripeEnabled}
-                onChange={(e) => setStripeEnabled(e.target.checked)}
-                className="w-4 h-4 text-cyan-500 rounded"
-              />
-            </label>
-
-            <label className="flex items-center justify-between p-3 rounded-xl bg-muted/30 border border-border/60 cursor-pointer">
-              <div>
-                <span className="font-semibold text-foreground block">Cash on Delivery (COD)</span>
-                <span className="text-[11px] text-muted-foreground">Pay courier in cash/card on delivery</span>
+                <span className="font-semibold text-foreground block">
+                  [v1 Active] Cash on Delivery (COD)
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  Customer pays cash directly to courier on arrival
+                </span>
               </div>
               <input
                 type="checkbox"
@@ -165,18 +173,78 @@ export default function AdminSettingsPage() {
               />
             </label>
 
-            <label className="flex items-center justify-between p-3 rounded-xl bg-muted/30 border border-border/60 cursor-pointer opacity-70">
+            <label className="flex items-center justify-between p-3 rounded-xl bg-muted/30 border border-border/60 cursor-pointer">
               <div>
-                <span className="font-semibold text-foreground block">Telr UAE Gateway (Modular Pluggable)</span>
-                <span className="text-[11px] text-muted-foreground">Local UAE debit cards and GCC gateways</span>
+                <span className="font-semibold text-foreground block">
+                  [v1 Active] Manual Bank Transfer / Showroom Settlement
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  Manual confirmation via WhatsApp (+971 56 103 6858) or bank receipt before dispatch
+                </span>
               </div>
               <input
                 type="checkbox"
-                checked={telrEnabled}
-                onChange={(e) => setTelrEnabled(e.target.checked)}
+                checked={manualTransferEnabled}
+                onChange={(e) => setManualTransferEnabled(e.target.checked)}
                 className="w-4 h-4 text-cyan-500 rounded"
               />
             </label>
+
+            {/* V2 Future Online Gateways */}
+            <div className="pt-2 border-t border-border/40 space-y-2.5">
+              <p className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-amber-400" />
+                <span>v2 Future Online Gateways (Locked in v1 — Set NEXT_PUBLIC_STORE_VERSION=v2 to enable)</span>
+              </p>
+
+              <label className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/50 opacity-65">
+                <div>
+                  <span className="font-semibold text-foreground block">[v2] Stripe Gateway</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Visa, Mastercard, Apple Pay (Requires v2 bank setup)
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  disabled={!PAYMENT_FEATURES.onlinePaymentsEnabled}
+                  checked={stripeEnabled}
+                  onChange={(e) => setStripeEnabled(e.target.checked)}
+                  className="w-4 h-4 text-cyan-500 rounded"
+                />
+              </label>
+
+              <label className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/50 opacity-65">
+                <div>
+                  <span className="font-semibold text-foreground block">[v2] Tabby BNPL</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Pay in 4 interest-free installments (Requires v2)
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  disabled={!PAYMENT_FEATURES.onlinePaymentsEnabled}
+                  checked={tabbyEnabled}
+                  onChange={(e) => setTabbyEnabled(e.target.checked)}
+                  className="w-4 h-4 text-cyan-500 rounded"
+                />
+              </label>
+
+              <label className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/50 opacity-65">
+                <div>
+                  <span className="font-semibold text-foreground block">[v2] Telr / PayTabs UAE</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Local UAE debit cards & GCC gateways (Requires v2)
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  disabled={!PAYMENT_FEATURES.onlinePaymentsEnabled}
+                  checked={telrEnabled}
+                  onChange={(e) => setTelrEnabled(e.target.checked)}
+                  className="w-4 h-4 text-cyan-500 rounded"
+                />
+              </label>
+            </div>
           </div>
         </div>
 

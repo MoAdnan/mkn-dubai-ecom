@@ -46,7 +46,7 @@ export default function ReturnsPage() {
             3. Tax Credit Notes & Refund Processing
           </h3>
           <p>
-            In compliance with UAE Federal Tax Authority rules, when an invoice is refunded, an official <strong>Credit Note</strong> is generated referencing the original Tax Invoice number. Card payments are refunded to the original card within 3-5 business days.
+            In compliance with UAE Federal Tax Authority rules, when an invoice is refunded, an official <strong>Credit Note</strong> is generated referencing the original Tax Invoice number. Manually received payments (cash or bank transfer) are refunded via UAE bank transfer or cash receipt within 3-5 business days (and v2 card payments to the original card).
           </p>
         </div>
       </div>

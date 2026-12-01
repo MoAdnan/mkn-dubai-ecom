@@ -16,8 +16,12 @@ import {
   Check,
 } from "lucide-react";
 import { formatAED, filsToAED } from "@/lib/utils";
+import { formatPaymentMethodLabel, STORE_VERSION } from "@/lib/config/version";
 import { generateTaxInvoicePDF } from "@/lib/invoice/generate-pdf";
-import { updateOrderStatusAction } from "@/app/actions/orders";
+import {
+  updateOrderStatusAction,
+  updateOrderPaymentStatusAction,
+} from "@/app/actions/orders";
 import type { StoredOrder } from "@/lib/services/persistent-store";
 
 interface AdminOrdersClientProps {
@@ -55,6 +59,23 @@ export function AdminOrdersClient({ initialOrders }: AdminOrdersClientProps) {
       showToast(`Order status updated to "${newStatus}" and synchronized.`);
     } catch (err: any) {
       alert("Failed to update status: " + err?.message);
+    }
+  };
+
+  const handleUpdatePaymentStatus = async (
+    orderId: string,
+    newPaymentStatus: StoredOrder["paymentStatus"]
+  ) => {
+    try {
+      const updated = await updateOrderPaymentStatusAction(orderId, newPaymentStatus);
+      setOrders(updated);
+      showToast(
+        newPaymentStatus === "paid"
+          ? "Manual payment confirmed & marked PAID."
+          : `Payment status updated to "${newPaymentStatus.toUpperCase()}".`
+      );
+    } catch (err: any) {
+      alert("Failed to update payment status: " + err?.message);
     }
   };
 
@@ -112,13 +133,18 @@ export function AdminOrdersClient({ initialOrders }: AdminOrdersClientProps) {
       )}
 
       {/* Page Header */}
-      <div>
-        <h1 className="font-heading text-2xl font-black text-foreground">
-          Orders & Fulfillment ({orders.length})
-        </h1>
-        <p className="text-xs text-muted-foreground">
-          Live customer orders served directly from the server. Status updates persist in database and immediately update customer order tracking.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 className="font-heading text-2xl font-black text-foreground">
+            Orders & Fulfillment ({orders.length})
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Live customer orders served directly from the server. Update delivery & manual payment status here.
+          </p>
+        </div>
+        <span className="text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 w-fit">
+          {STORE_VERSION.toUpperCase()} • MANUAL PAYMENT VERIFICATION
+        </span>
       </div>
 
       {/* Filter and Search Bar */}
@@ -193,17 +219,33 @@ export function AdminOrdersClient({ initialOrders }: AdminOrdersClientProps) {
                         </p>
                       )}
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-4 space-y-1.5">
                       <span className="uppercase text-[11px] font-bold text-foreground block">
-                        {order.paymentMethod === "cod" ? "Cash on Delivery" : "Stripe Card"}
+                        {formatPaymentMethodLabel(order.paymentMethod)}
                       </span>
-                      <span
-                        className={`text-[10px] font-bold ${
-                          order.paymentStatus === "paid" ? "text-emerald-400" : "text-amber-400"
-                        }`}
-                      >
-                        {order.paymentStatus.toUpperCase()}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={order.paymentStatus}
+                          onChange={(e) =>
+                            handleUpdatePaymentStatus(
+                              order.id,
+                              e.target.value as StoredOrder["paymentStatus"]
+                            )
+                          }
+                          aria-label={`Payment status for ${order.orderNumber}`}
+                          className={`px-2 py-0.5 rounded-lg border text-[10px] font-bold uppercase bg-background focus:outline-none ${
+                            order.paymentStatus === "paid"
+                              ? "border-emerald-500/40 text-emerald-400"
+                              : order.paymentStatus === "refunded"
+                              ? "border-rose-500/40 text-rose-400"
+                              : "border-amber-500/40 text-amber-400"
+                          }`}
+                        >
+                          <option value="pending">PENDING (UNPAID)</option>
+                          <option value="paid">PAID (RECEIVED)</option>
+                          <option value="refunded">REFUNDED</option>
+                        </select>
+                      </div>
                     </td>
                     <td className="py-3.5 px-4">
                       <select

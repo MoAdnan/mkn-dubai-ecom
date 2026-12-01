@@ -287,7 +287,7 @@ export default function CartPage() {
             </Link>
 
             <p className="text-[11px] text-muted-foreground text-center">
-              🔒 256-bit Encrypted Checkout • Tax Invoice Generated Automatically
+              Manual Payment on Delivery / Confirmation • Tax Invoice Generated Automatically
             </p>
           </div>
         </div>

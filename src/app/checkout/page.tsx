@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
 import { formatAED, aedToFils } from "@/lib/utils";
+import { PAYMENT_FEATURES, STORE_VERSION, type PaymentMethod } from "@/lib/config/version";
 import { processCheckoutAction } from "@/app/actions/checkout";
 import { getCurrentUserAction } from "@/app/actions/auth";
 import { getUserAddressesAction } from "@/app/actions/addresses";
@@ -56,7 +57,9 @@ function CheckoutForm() {
   const [companyName, setCompanyName] = React.useState("");
   const [customerTRN, setCustomerTRN] = React.useState("");
   const [deliveryMethod, setDeliveryMethod] = React.useState<"standard" | "express">("express");
-  const [paymentMethod, setPaymentMethod] = React.useState<"card_stripe" | "tabby" | "cod">("card_stripe");
+  const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod>(
+    PAYMENT_FEATURES.onlinePaymentsEnabled ? "card_stripe" : "cod"
+  );
   const [couponCode, setCouponCode] = React.useState(prefilledCoupon);
 
   // Card Payment Details State
@@ -141,8 +144,9 @@ function CheckoutForm() {
   // Delivery calculation
   const shippingFils = deliveryMethod === "express" ? 3500 : subtotalFils >= 25000 ? 0 : 2000;
 
-  // COD Handling Fee in UAE (Standard AED 15 courier fee, waived when paying online)
-  const codFeeFils = paymentMethod === "cod" ? 1500 : 0;
+  // V2-only COD surcharge (in v1 all payments are manual so no online-avoidance surcharge applies)
+  const codFeeFils =
+    PAYMENT_FEATURES.onlinePaymentsEnabled && paymentMethod === "cod" ? 1500 : 0;
 
   // Coupon discount calculation
   const discountFils = React.useMemo(() => {
@@ -277,8 +281,8 @@ function CheckoutForm() {
       }
     }
 
-    // 9. Card Details (if card_stripe selected)
-    if (paymentMethod === "card_stripe") {
+    // 9. V2-Only Card Details (Disabled in v1)
+    if (PAYMENT_FEATURES.onlinePaymentsEnabled && paymentMethod === "card_stripe") {
       const cardDigits = cardNumber.replace(/\D/g, "");
       if (!cardDigits) {
         errors.cardNumber = "Card number is required.";
@@ -338,8 +342,12 @@ function CheckoutForm() {
       return;
     }
 
-    // Check COD limit (standard Dubai courier threshold is AED 5,000)
-    if (paymentMethod === "cod" && totalPayableFils > aedToFils(5000)) {
+    // V2 COD cap when online gateways are active
+    if (
+      PAYMENT_FEATURES.onlinePaymentsEnabled &&
+      paymentMethod === "cod" &&
+      totalPayableFils > aedToFils(5000)
+    ) {
       setError(
         "Cash on Delivery is limited to AED 5,000 as per UAE courier safety limits. Please select Card or Tabby for this high-value order."
       );
@@ -349,8 +357,11 @@ function CheckoutForm() {
     setLoading(true);
 
     try {
-      // If Card or Tabby Payment, show interactive payment verification stages
-      if (paymentMethod === "card_stripe" || paymentMethod === "tabby") {
+      // V2-Only: interactive payment verification stages for online gateways
+      if (
+        PAYMENT_FEATURES.onlinePaymentsEnabled &&
+        (paymentMethod === "card_stripe" || paymentMethod === "tabby")
+      ) {
         setPaymentStep("authorizing");
         await new Promise((r) => setTimeout(r, 600));
 
@@ -375,7 +386,7 @@ function CheckoutForm() {
         paymentMethod,
         couponCode: couponCode || undefined,
         cardDetails:
-          paymentMethod === "card_stripe"
+          PAYMENT_FEATURES.onlinePaymentsEnabled && paymentMethod === "card_stripe"
             ? {
                 cardNumber,
                 cardHolder,
@@ -391,7 +402,10 @@ function CheckoutForm() {
       });
 
       if (res.success) {
-        if (paymentMethod === "card_stripe" || paymentMethod === "tabby") {
+        if (
+          PAYMENT_FEATURES.onlinePaymentsEnabled &&
+          (paymentMethod === "card_stripe" || paymentMethod === "tabby")
+        ) {
           setPaymentStep("success");
           await new Promise((r) => setTimeout(r, 400));
         }
@@ -427,8 +441,8 @@ function CheckoutForm() {
 
   return (
     <>
-      {/* 3D Secure / Tabby / Payment Gateway Processing Modal Overlay */}
-      {paymentStep !== "idle" && (
+      {/* 3D Secure / Tabby / Payment Gateway Processing Modal Overlay (v2 only) */}
+      {PAYMENT_FEATURES.onlinePaymentsEnabled && paymentStep !== "idle" && (
         <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="max-w-md w-full rounded-3xl border border-border/80 bg-card p-8 shadow-2xl space-y-6 text-center animate-in fade-in zoom-in-95 duration-200">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-violet-500/20 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mx-auto shadow-lg shadow-cyan-500/10">
@@ -888,265 +902,288 @@ function CheckoutForm() {
               </div>
             </div>
 
-            {/* 3. Payment Method: Card, Tabby BNPL, or COD */}
+            {/* 3. Payment Method: V1 Manual Collection vs V2 Online Gateways */}
             <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-4">
-              <h2 className="font-heading font-bold text-base text-foreground flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-mono flex items-center justify-center font-bold">
-                  3
-                </span>
-                <span>Payment Method</span>
-              </h2>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 className="font-heading font-bold text-base text-foreground flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-mono flex items-center justify-center font-bold">
+                    3
+                  </span>
+                  <span>
+                    {PAYMENT_FEATURES.onlinePaymentsEnabled
+                      ? "Payment Method"
+                      : "Manual Payment Method (v1)"}
+                  </span>
+                </h2>
+
+                {!PAYMENT_FEATURES.onlinePaymentsEnabled && (
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 w-fit">
+                    <CheckCircle2 className="w-3 h-3" />
+                    <span>No Online Payment Required</span>
+                  </span>
+                )}
+              </div>
+
+              {!PAYMENT_FEATURES.onlinePaymentsEnabled && (
+                <div className="p-3 rounded-xl bg-muted/40 border border-border/60 text-[11px] text-muted-foreground leading-relaxed">
+                  In <strong className="text-foreground">v1</strong>, online card/bank gateway integration is intentionally disabled for security & manual reconciliation. Orders are placed immediately and marked as <strong className="text-amber-400">Pending Manual Payment</strong> until collected upon delivery or confirmed by our team. Online payments will launch in <strong className="text-foreground">v2</strong>.
+                </div>
+              )}
 
               <div className="space-y-3 text-xs">
-                {/* Option A: Credit / Debit Card */}
-                <div
-                  className={`rounded-xl border transition-all ${
-                    paymentMethod === "card_stripe"
-                      ? "border-cyan-500 bg-cyan-500/5 ring-1 ring-cyan-500/30"
-                      : "border-border/70 hover:border-border"
-                  }`}
-                >
-                  <label className="flex items-center justify-between p-4 cursor-pointer">
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="payment"
-                        checked={paymentMethod === "card_stripe"}
-                        onChange={() => setPaymentMethod("card_stripe")}
-                        className="text-cyan-500"
-                      />
-                      <div>
-                        <span className="font-bold text-foreground block">
-                          Credit / Debit Card (Stripe Gateway)
-                        </span>
-                        <span className="text-[11px] text-muted-foreground">
-                          Visa, Mastercard, American Express, Apple Pay
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <CreditCard className="w-5 h-5 text-cyan-400" />
-                    </div>
-                  </label>
-
-                  {/* Card Entry Fields */}
-                  {paymentMethod === "card_stripe" && (
-                    <div className="px-4 pb-5 pt-1 space-y-4 border-t border-border/50 animate-in fade-in">
-                      <div className="flex items-center justify-between pt-2">
-                        <span className="text-[11px] font-semibold text-foreground flex items-center gap-1.5">
-                          <Lock className="w-3.5 h-3.5 text-cyan-400" />
-                          <span>Card Information (256-Bit SSL Encrypted)</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={fillTestCard}
-                          className="text-[10px] text-cyan-400 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
-                        >
-                          <Sparkles className="w-3 h-3 text-amber-400" />
-                          <span>Fill Test Card (4242)</span>
-                        </button>
-                      </div>
-
-                      {/* Card Number */}
-                      <div>
-                        <label className="font-medium text-foreground block mb-1 text-[11px]">
-                          Card Number *
-                        </label>
-                        <div className="relative">
-                          <input
-                            id="field-cardNumber"
-                            type="text"
-                            inputMode="numeric"
-                            placeholder="4242 4242 4242 4242"
-                            value={cardNumber}
-                            onChange={handleCardNumberChange}
-                            maxLength={19}
-                            className={`w-full p-2.5 rounded-xl bg-background border text-xs font-mono text-foreground focus:outline-none pr-16 transition-colors ${
-                              fieldErrors.cardNumber
-                                ? "border-rose-500 bg-rose-500/5 focus:border-rose-500"
-                                : "border-border/80 focus:border-cyan-500"
-                            }`}
-                          />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                            {cardBrand}
+                {/* V2 ONLY: Credit / Debit Card (Stripe) */}
+                {PAYMENT_FEATURES.stripeEnabled && (
+                  <div
+                    className={`rounded-xl border transition-all ${
+                      paymentMethod === "card_stripe"
+                        ? "border-cyan-500 bg-cyan-500/5 ring-1 ring-cyan-500/30"
+                        : "border-border/70 hover:border-border"
+                    }`}
+                  >
+                    <label className="flex items-center justify-between p-4 cursor-pointer">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="radio"
+                          name="payment"
+                          checked={paymentMethod === "card_stripe"}
+                          onChange={() => setPaymentMethod("card_stripe")}
+                          className="text-cyan-500"
+                        />
+                        <div>
+                          <span className="font-bold text-foreground block">
+                            Credit / Debit Card (Stripe Gateway)
+                          </span>
+                          <span className="text-[11px] text-muted-foreground">
+                            Visa, Mastercard, American Express, Apple Pay
                           </span>
                         </div>
-                        {fieldErrors.cardNumber && (
-                          <p className="mt-1 text-[11px] text-rose-400 font-medium flex items-center gap-1">
-                            <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                            <span>{fieldErrors.cardNumber}</span>
-                          </p>
-                        )}
                       </div>
+                      <div className="flex items-center gap-2">
+                        <CreditCard className="w-5 h-5 text-cyan-400" />
+                      </div>
+                    </label>
 
-                      {/* Cardholder, Expiry, CVV */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="sm:col-span-1">
-                          <label className="font-medium text-foreground block mb-1 text-[11px]">
-                            Cardholder Name *
-                          </label>
-                          <input
-                            id="field-cardHolder"
-                            type="text"
-                            placeholder="Name on card"
-                            value={cardHolder}
-                            onChange={(e) => {
-                              const cleaned = e.target.value.replace(/[^a-zA-Z\s'.\-]/g, "");
-                              setCardHolder(cleaned);
-                              clearFieldError("cardHolder");
-                            }}
-                            className={`w-full p-2.5 rounded-xl bg-background border text-xs text-foreground focus:outline-none transition-colors ${
-                              fieldErrors.cardHolder
-                                ? "border-rose-500 bg-rose-500/5 focus:border-rose-500"
-                                : "border-border/80 focus:border-cyan-500"
-                            }`}
-                          />
-                          {fieldErrors.cardHolder && (
-                            <p className="mt-1 text-[11px] text-rose-400 font-medium flex items-center gap-1">
-                              <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                              <span>{fieldErrors.cardHolder}</span>
-                            </p>
-                          )}
+                    {/* Card Entry Fields */}
+                    {paymentMethod === "card_stripe" && (
+                      <div className="px-4 pb-5 pt-1 space-y-4 border-t border-border/50 animate-in fade-in">
+                        <div className="flex items-center justify-between pt-2">
+                          <span className="text-[11px] font-semibold text-foreground flex items-center gap-1.5">
+                            <Lock className="w-3.5 h-3.5 text-cyan-400" />
+                            <span>Card Information (256-Bit SSL Encrypted)</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={fillTestCard}
+                            className="text-[10px] text-cyan-400 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
+                          >
+                            <Sparkles className="w-3 h-3 text-amber-400" />
+                            <span>Fill Test Card (4242)</span>
+                          </button>
                         </div>
 
+                        {/* Card Number */}
                         <div>
                           <label className="font-medium text-foreground block mb-1 text-[11px]">
-                            Expires (MM/YY) *
+                            Card Number *
                           </label>
-                          <input
-                            id="field-expiryDate"
-                            type="text"
-                            inputMode="numeric"
-                            placeholder="12/28"
-                            value={expiryDate}
-                            onChange={handleExpiryChange}
-                            maxLength={5}
-                            className={`w-full p-2.5 rounded-xl bg-background border text-xs font-mono text-foreground focus:outline-none text-center transition-colors ${
-                              fieldErrors.expiryDate
-                                ? "border-rose-500 bg-rose-500/5 focus:border-rose-500"
-                                : "border-border/80 focus:border-cyan-500"
-                            }`}
-                          />
-                          {fieldErrors.expiryDate && (
+                          <div className="relative">
+                            <input
+                              id="field-cardNumber"
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="4242 4242 4242 4242"
+                              value={cardNumber}
+                              onChange={handleCardNumberChange}
+                              maxLength={19}
+                              className={`w-full p-2.5 rounded-xl bg-background border text-xs font-mono text-foreground focus:outline-none pr-16 transition-colors ${
+                                fieldErrors.cardNumber
+                                  ? "border-rose-500 bg-rose-500/5 focus:border-rose-500"
+                                  : "border-border/80 focus:border-cyan-500"
+                              }`}
+                            />
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                              {cardBrand}
+                            </span>
+                          </div>
+                          {fieldErrors.cardNumber && (
                             <p className="mt-1 text-[11px] text-rose-400 font-medium flex items-center gap-1">
                               <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                              <span>{fieldErrors.expiryDate}</span>
+                              <span>{fieldErrors.cardNumber}</span>
                             </p>
                           )}
                         </div>
 
+                        {/* Cardholder, Expiry, CVV */}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <div className="sm:col-span-1">
+                            <label className="font-medium text-foreground block mb-1 text-[11px]">
+                              Cardholder Name *
+                            </label>
+                            <input
+                              id="field-cardHolder"
+                              type="text"
+                              placeholder="Name on card"
+                              value={cardHolder}
+                              onChange={(e) => {
+                                const cleaned = e.target.value.replace(/[^a-zA-Z\s'.\-]/g, "");
+                                setCardHolder(cleaned);
+                                clearFieldError("cardHolder");
+                              }}
+                              className={`w-full p-2.5 rounded-xl bg-background border text-xs text-foreground focus:outline-none transition-colors ${
+                                fieldErrors.cardHolder
+                                  ? "border-rose-500 bg-rose-500/5 focus:border-rose-500"
+                                  : "border-border/80 focus:border-cyan-500"
+                              }`}
+                            />
+                            {fieldErrors.cardHolder && (
+                              <p className="mt-1 text-[11px] text-rose-400 font-medium flex items-center gap-1">
+                                <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                                <span>{fieldErrors.cardHolder}</span>
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="font-medium text-foreground block mb-1 text-[11px]">
+                              Expires (MM/YY) *
+                            </label>
+                            <input
+                              id="field-expiryDate"
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="12/28"
+                              value={expiryDate}
+                              onChange={handleExpiryChange}
+                              maxLength={5}
+                              className={`w-full p-2.5 rounded-xl bg-background border text-xs font-mono text-foreground focus:outline-none text-center transition-colors ${
+                                fieldErrors.expiryDate
+                                  ? "border-rose-500 bg-rose-500/5 focus:border-rose-500"
+                                  : "border-border/80 focus:border-cyan-500"
+                              }`}
+                            />
+                            {fieldErrors.expiryDate && (
+                              <p className="mt-1 text-[11px] text-rose-400 font-medium flex items-center gap-1">
+                                <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                                <span>{fieldErrors.expiryDate}</span>
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="font-medium text-foreground block mb-1 text-[11px] flex items-center justify-between">
+                              <span>CVV / CVC *</span>
+                              <span className="text-[10px] text-muted-foreground">3-4 digits</span>
+                            </label>
+                            <input
+                              id="field-cvv"
+                              type="password"
+                              inputMode="numeric"
+                              placeholder="123"
+                              value={cvv}
+                              onChange={handleCvvChange}
+                              maxLength={4}
+                              className={`w-full p-2.5 rounded-xl bg-background border text-xs font-mono text-foreground focus:outline-none text-center transition-colors ${
+                                fieldErrors.cvv
+                                  ? "border-rose-500 bg-rose-500/5 focus:border-rose-500"
+                                  : "border-border/80 focus:border-cyan-500"
+                              }`}
+                            />
+                            {fieldErrors.cvv && (
+                              <p className="mt-1 text-[11px] text-rose-400 font-medium flex items-center gap-1">
+                                <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                                <span>{fieldErrors.cvv}</span>
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="p-2.5 rounded-lg bg-muted/40 border border-border/40 text-[10px] text-muted-foreground flex items-center gap-2">
+                          <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                          <span>
+                            Direct bank authorization. 3D Secure 2.0 verification will be performed automatically.
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* V2 ONLY: Tabby (Pay in 4 Installments) */}
+                {PAYMENT_FEATURES.tabbyEnabled && (
+                  <div
+                    className={`rounded-xl border transition-all ${
+                      paymentMethod === "tabby"
+                        ? "border-emerald-500 bg-emerald-500/5 ring-1 ring-emerald-500/30"
+                        : "border-border/70 hover:border-border"
+                    }`}
+                  >
+                    <label className="flex items-center justify-between p-4 cursor-pointer">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="radio"
+                          name="payment"
+                          checked={paymentMethod === "tabby"}
+                          onChange={() => setPaymentMethod("tabby")}
+                          className="text-emerald-500"
+                        />
                         <div>
-                          <label className="font-medium text-foreground block mb-1 text-[11px] flex items-center justify-between">
-                            <span>CVV / CVC *</span>
-                            <span className="text-[10px] text-muted-foreground">3-4 digits</span>
-                          </label>
-                          <input
-                            id="field-cvv"
-                            type="password"
-                            inputMode="numeric"
-                            placeholder="123"
-                            value={cvv}
-                            onChange={handleCvvChange}
-                            maxLength={4}
-                            className={`w-full p-2.5 rounded-xl bg-background border text-xs font-mono text-foreground focus:outline-none text-center transition-colors ${
-                              fieldErrors.cvv
-                                ? "border-rose-500 bg-rose-500/5 focus:border-rose-500"
-                                : "border-border/80 focus:border-cyan-500"
-                            }`}
-                          />
-                          {fieldErrors.cvv && (
-                            <p className="mt-1 text-[11px] text-rose-400 font-medium flex items-center gap-1">
-                              <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                              <span>{fieldErrors.cvv}</span>
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="p-2.5 rounded-lg bg-muted/40 border border-border/40 text-[10px] text-muted-foreground flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                        <span>
-                          Direct bank authorization. 3D Secure 2.0 verification will be performed automatically.
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Option B: Tabby (Pay in 4 Installments) */}
-                <div
-                  className={`rounded-xl border transition-all ${
-                    paymentMethod === "tabby"
-                      ? "border-emerald-500 bg-emerald-500/5 ring-1 ring-emerald-500/30"
-                      : "border-border/70 hover:border-border"
-                  }`}
-                >
-                  <label className="flex items-center justify-between p-4 cursor-pointer">
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="payment"
-                        checked={paymentMethod === "tabby"}
-                        onChange={() => setPaymentMethod("tabby")}
-                        className="text-emerald-500"
-                      />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-foreground">
-                            Tabby — Pay in 4 Interest-Free Installments
-                          </span>
-                          <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-emerald-500 text-slate-950">
-                            0% INTEREST
-                          </span>
-                        </div>
-                        <span className="text-[11px] text-muted-foreground">
-                          Split into 4 monthly payments of {formatAED(tabbyInstallmentFils)}. Sharia-compliant.
-                        </span>
-                      </div>
-                    </div>
-                    <span className="font-black text-sm px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-heading">
-                      tabby
-                    </span>
-                  </label>
-
-                  {/* Tabby Schedule Details */}
-                  {paymentMethod === "tabby" && (
-                    <div className="px-4 pb-4 pt-1 space-y-3 border-t border-border/50 animate-in fade-in">
-                      <p className="text-[11px] text-foreground font-semibold">Payment Schedule Breakdown:</p>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                        <div className="p-2.5 rounded-xl bg-card border border-emerald-500/30">
-                          <span className="text-[10px] text-muted-foreground block">Today (25%)</span>
-                          <span className="font-mono font-bold text-emerald-400 text-xs">
-                            {formatAED(tabbyInstallmentFils)}
-                          </span>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-card border border-border/60">
-                          <span className="text-[10px] text-muted-foreground block">In 1 Month</span>
-                          <span className="font-mono font-bold text-foreground text-xs">
-                            {formatAED(tabbyInstallmentFils)}
-                          </span>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-card border border-border/60">
-                          <span className="text-[10px] text-muted-foreground block">In 2 Months</span>
-                          <span className="font-mono font-bold text-foreground text-xs">
-                            {formatAED(tabbyInstallmentFils)}
-                          </span>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-card border border-border/60">
-                          <span className="text-[10px] text-muted-foreground block">In 3 Months</span>
-                          <span className="font-mono font-bold text-foreground text-xs">
-                            {formatAED(tabbyInstallmentFils)}
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-foreground">
+                              Tabby — Pay in 4 Interest-Free Installments
+                            </span>
+                            <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-emerald-500 text-slate-950">
+                              0% INTEREST
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-muted-foreground">
+                            Split into 4 monthly payments of {formatAED(tabbyInstallmentFils)}. Sharia-compliant.
                           </span>
                         </div>
                       </div>
-                      <p className="text-[10px] text-muted-foreground">
-                        You will be authorized securely using your UAE mobile number ({phone}). No credit check, no paperwork.
-                      </p>
-                    </div>
-                  )}
-                </div>
+                      <span className="font-black text-sm px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-heading">
+                        tabby
+                      </span>
+                    </label>
 
-                {/* Option C: Cash on Delivery (COD) */}
+                    {/* Tabby Schedule Details */}
+                    {paymentMethod === "tabby" && (
+                      <div className="px-4 pb-4 pt-1 space-y-3 border-t border-border/50 animate-in fade-in">
+                        <p className="text-[11px] text-foreground font-semibold">Payment Schedule Breakdown:</p>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+                          <div className="p-2.5 rounded-xl bg-card border border-emerald-500/30">
+                            <span className="text-[10px] text-muted-foreground block">Today (25%)</span>
+                            <span className="font-mono font-bold text-emerald-400 text-xs">
+                              {formatAED(tabbyInstallmentFils)}
+                            </span>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-card border border-border/60">
+                            <span className="text-[10px] text-muted-foreground block">In 1 Month</span>
+                            <span className="font-mono font-bold text-foreground text-xs">
+                              {formatAED(tabbyInstallmentFils)}
+                            </span>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-card border border-border/60">
+                            <span className="text-[10px] text-muted-foreground block">In 2 Months</span>
+                            <span className="font-mono font-bold text-foreground text-xs">
+                              {formatAED(tabbyInstallmentFils)}
+                            </span>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-card border border-border/60">
+                            <span className="text-[10px] text-muted-foreground block">In 3 Months</span>
+                            <span className="font-mono font-bold text-foreground text-xs">
+                              {formatAED(tabbyInstallmentFils)}
+                            </span>
+                          </div>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground">
+                          You will be authorized securely using your UAE mobile number ({phone}). No credit check, no paperwork.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* V1 & V2: Cash on Delivery (COD) */}
                 <div
                   className={`rounded-xl border transition-all ${
                     paymentMethod === "cod"
@@ -1166,14 +1203,20 @@ function CheckoutForm() {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-foreground">
-                            Cash / Card on Delivery (COD)
+                            Cash on Delivery (COD)
                           </span>
-                          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                            +AED 15.00 FEE
-                          </span>
+                          {PAYMENT_FEATURES.onlinePaymentsEnabled ? (
+                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                              +AED 15.00 FEE
+                            </span>
+                          ) : (
+                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                              RECOMMENDED
+                            </span>
+                          )}
                         </div>
                         <span className="text-[11px] text-muted-foreground">
-                          Pay cash or tap card via courier POS machine upon arrival at your doorstep
+                          Pay cash directly to our courier upon arrival at your doorstep anywhere in the UAE
                         </span>
                       </div>
                     </div>
@@ -1182,12 +1225,65 @@ function CheckoutForm() {
 
                   {paymentMethod === "cod" && (
                     <div className="px-4 pb-4 pt-1 space-y-2 border-t border-border/50 animate-in fade-in text-xs">
-                      <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] space-y-1">
-                        <p className="font-semibold">🇦🇪 How Cash on Delivery Works in the UAE (Noon/Amazon Model):</p>
+                      <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] space-y-1">
+                        <p className="font-semibold">🇦🇪 Manual Cash Collection on Delivery:</p>
                         <p className="text-[10px] text-muted-foreground leading-relaxed">
-                          • Our courier carries cash collection bags and a wireless POS terminal (card on delivery supported).<br />
-                          • Standard courier cash transit fee of AED 15.00 applies.<br />
-                          • <strong className="text-foreground">Pro-Tip:</strong> Pay online via Card or Tabby to waive the AED 15 courier fee!
+                          • Inspect your sealed device package upon courier arrival.<br />
+                          • Hand cash payment directly to the courier — zero upfront online risk.<br />
+                          {PAYMENT_FEATURES.onlinePaymentsEnabled && (
+                            <>
+                              • Standard courier cash transit fee of AED 15.00 applies.<br />
+                              • <strong className="text-foreground">Pro-Tip:</strong> Pay online via Card or Tabby to waive the AED 15 courier fee!
+                            </>
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* V1 Manual Settlement: Bank Transfer / WhatsApp / Store Payment */}
+                <div
+                  className={`rounded-xl border transition-all ${
+                    paymentMethod === "manual_transfer"
+                      ? "border-cyan-500 bg-cyan-500/5 ring-1 ring-cyan-500/30"
+                      : "border-border/70 hover:border-border"
+                  }`}
+                >
+                  <label className="flex items-center justify-between p-4 cursor-pointer">
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="radio"
+                        name="payment"
+                        checked={paymentMethod === "manual_transfer"}
+                        onChange={() => setPaymentMethod("manual_transfer")}
+                        className="text-cyan-500"
+                      />
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-foreground">
+                            Manual Bank Transfer / Store Settlement
+                          </span>
+                          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                            MANUAL VERIFICATION
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-muted-foreground">
+                          Coordinate manual transfer or cash payment with our Dubai team (+971 56 103 6858)
+                        </span>
+                      </div>
+                    </div>
+                    <Building2 className="w-5 h-5 text-cyan-400" />
+                  </label>
+
+                  {paymentMethod === "manual_transfer" && (
+                    <div className="px-4 pb-4 pt-1 space-y-2 border-t border-border/50 animate-in fade-in text-xs">
+                      <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-200 text-[11px] space-y-1">
+                        <p className="font-semibold">Manual Payment Coordination (Deira, Dubai):</p>
+                        <p className="text-[10px] text-muted-foreground leading-relaxed">
+                          • Your order is reserved immediately under <strong className="text-foreground">Pending Payment</strong>.<br />
+                          • Our sales team will confirm manual bank transfer instructions or Deira showroom settlement via WhatsApp (<strong className="text-foreground">+971 56 103 6858</strong>) or email.<br />
+                          • Once payment is manually received and confirmed, your order is marked Paid and dispatched.
                         </p>
                       </div>
                     </div>
@@ -1253,7 +1349,7 @@ function CheckoutForm() {
                   </span>
                 </div>
 
-                {paymentMethod === "cod" && (
+                {PAYMENT_FEATURES.onlinePaymentsEnabled && paymentMethod === "cod" && codFeeFils > 0 && (
                   <div className="flex justify-between text-amber-400 font-medium">
                     <span>COD Courier Transit Surcharge</span>
                     <span className="font-mono">+{formatAED(codFeeFils)}</span>
@@ -1272,7 +1368,7 @@ function CheckoutForm() {
                   </span>
                 </div>
 
-                {paymentMethod === "tabby" && (
+                {PAYMENT_FEATURES.tabbyEnabled && paymentMethod === "tabby" && (
                   <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between text-xs">
                     <span className="text-foreground font-semibold">Pay Today with Tabby:</span>
                     <span className="font-mono font-black text-emerald-400">
@@ -1291,15 +1387,24 @@ function CheckoutForm() {
                 {loading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Processing Payment...</span>
+                    <span>
+                      {PAYMENT_FEATURES.onlinePaymentsEnabled
+                        ? "Processing Payment..."
+                        : "Confirming Order..."}
+                    </span>
                   </>
                 ) : (
                   <>
-                    <Lock className="w-4 h-4" />
+                    {PAYMENT_FEATURES.onlinePaymentsEnabled ? (
+                      <Lock className="w-4 h-4" />
+                    ) : (
+                      <CheckCircle2 className="w-4 h-4" />
+                    )}
                     <span>
                       {paymentMethod === "card_stripe" && `Pay & Authorize ${formatAED(totalPayableFils)}`}
                       {paymentMethod === "tabby" && `Pay ${formatAED(tabbyInstallmentFils)} with Tabby (4 Payments)`}
                       {paymentMethod === "cod" && `Confirm Cash on Delivery (${formatAED(totalPayableFils)})`}
+                      {paymentMethod === "manual_transfer" && `Place Order — Manual Payment (${formatAED(totalPayableFils)})`}
                     </span>
                   </>
                 )}
@@ -1308,7 +1413,11 @@ function CheckoutForm() {
               <div className="pt-2 text-center space-y-1">
                 <p className="text-[11px] text-muted-foreground flex items-center justify-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>FTA-compliant PDF Tax Invoice issued upon payment completion</span>
+                  <span>
+                    {PAYMENT_FEATURES.onlinePaymentsEnabled
+                      ? "FTA-compliant PDF Tax Invoice issued upon payment completion"
+                      : "Payment collected manually • FTA Tax Invoice generated with order"}
+                  </span>
                 </p>
                 <p className="text-[10px] text-muted-foreground">
                   MKN Electronics L.L.C. • Commercial License No. 1048291 • TRN 100482918200003
@@ -1331,10 +1440,16 @@ export default function CheckoutPage() {
           <span>/</span>
           <span className="text-foreground font-medium">UAE Checkout</span>
         </nav>
-        <h1 className="font-heading text-2xl sm:text-3xl font-black text-foreground flex items-center gap-2">
-          <span>Secure Checkout & Payment</span>
+        <h1 className="font-heading text-2xl sm:text-3xl font-black text-foreground flex items-center gap-2 flex-wrap">
+          <span>
+            {PAYMENT_FEATURES.onlinePaymentsEnabled
+              ? "Secure Checkout & Payment"
+              : "UAE Checkout & Order Placement"}
+          </span>
           <span className="text-xs font-mono font-normal text-muted-foreground px-2 py-0.5 rounded bg-muted">
-            SSL 256-Bit Encrypted
+            {PAYMENT_FEATURES.onlinePaymentsEnabled
+              ? "SSL 256-Bit Encrypted (v2)"
+              : `Manual Payment Only (${STORE_VERSION})`}
           </span>
         </h1>
       </div>
