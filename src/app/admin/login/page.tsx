@@ -18,8 +18,7 @@ import {
   EyeOff,
   Store,
 } from "lucide-react";
-import { loginAction, fastLoginAction } from "@/app/actions/auth";
-import type { UserRole } from "@/lib/services/auth-service";
+import { loginAction } from "@/app/actions/auth";
 
 function AdminLoginContent() {
   const router = useRouter();
@@ -57,20 +56,6 @@ function AdminLoginContent() {
     }
   };
 
-  const handleFastLogin = async (role: "admin" | "staff") => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res = await fastLoginAction(role);
-      router.push(role === "admin" ? redirectUrl : "/admin/orders");
-    } catch (err: any) {
-      setError(err?.message || "Fast login failed.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="w-full max-w-md mx-auto p-6 sm:p-8 rounded-3xl border border-border/80 bg-card shadow-2xl space-y-6">
       {/* Internal Security Header */}
@@ -97,61 +82,6 @@ function AdminLoginContent() {
           <span>{error}</span>
         </div>
       )}
-
-      {/* 1-Click Role Access (For Internal Development & Testing) */}
-      <div className="p-4 rounded-2xl bg-muted/40 border border-border/60 space-y-2.5">
-        <div className="flex items-center justify-between text-xs font-bold text-foreground">
-          <span className="flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Authorized Team Access:</span>
-          </span>
-          <span className="text-[10px] font-mono text-cyan-400">INSTANT</span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => handleFastLogin("admin")}
-            className="p-3 rounded-xl bg-card border border-border hover:border-violet-500/50 hover:bg-violet-500/5 transition-all text-left group cursor-pointer"
-          >
-            <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-xs text-foreground group-hover:text-violet-400">
-                👑 Executive Admin
-              </span>
-              <span className="text-[9px] font-mono px-1 rounded bg-violet-500/10 text-violet-400">
-                FULL
-              </span>
-            </div>
-            <p className="text-[10px] text-muted-foreground truncate">admin@mknelectronics.ae</p>
-          </button>
-
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => handleFastLogin("staff")}
-            className="p-3 rounded-xl bg-card border border-border hover:border-amber-500/50 hover:bg-amber-500/5 transition-all text-left group cursor-pointer"
-          >
-            <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-xs text-foreground group-hover:text-amber-400">
-                💼 Operations Staff
-              </span>
-              <span className="text-[9px] font-mono px-1 rounded bg-amber-500/10 text-amber-400">
-                OPS
-              </span>
-            </div>
-            <p className="text-[10px] text-muted-foreground truncate">staff@mknelectronics.ae</p>
-          </button>
-        </div>
-      </div>
-
-      <div className="relative flex items-center justify-center">
-        <div className="border-t border-border/60 w-full" />
-        <span className="bg-card px-3 text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
-          or sign in with password
-        </span>
-        <div className="border-t border-border/60 w-full" />
-      </div>
 
       {/* Direct Credentials Form */}
       <form onSubmit={handleLogin} className="space-y-4">

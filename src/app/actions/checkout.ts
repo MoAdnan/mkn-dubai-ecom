@@ -18,6 +18,9 @@ import {
 import { getProducts } from "@/lib/services/products";
 import { aedToFils } from "@/lib/utils";
 import { createAdminClient } from "@/lib/supabase/server";
+import { getCurrentUserAction } from "@/app/actions/auth";
+import { getUserAddressesAction, saveUserAddressAction } from "@/app/actions/addresses";
+import { isValidUuid } from "@/lib/services/auth-service";
 
 const CheckoutSchema = z.object({
   fullName: z
@@ -55,6 +58,7 @@ const CheckoutSchema = z.object({
   deliveryMethod: z.enum(["standard", "express"]),
   paymentMethod: z.enum(["cod", "manual_transfer", "card_stripe", "tabby"]),
   couponCode: z.string().optional(),
+  saveAddress: z.boolean().optional(),
   cardDetails: z
     .object({
       cardNumber: z
@@ -85,6 +89,14 @@ const CheckoutSchema = z.object({
 export type CheckoutInput = z.infer<typeof CheckoutSchema>;
 
 export async function processCheckoutAction(input: CheckoutInput) {
+  // 0. Require an authenticated customer profile so orders & addresses are securely linked
+  const currentUser = await getCurrentUserAction();
+  if (!currentUser || !isValidUuid(currentUser.id)) {
+    throw new Error(
+      "Account profile required. Please create a profile or sign in before placing your order."
+    );
+  }
+
   // 1. Validate inputs with Zod
   const result = CheckoutSchema.safeParse(input);
   if (!result.success) {
@@ -268,7 +280,7 @@ export async function processCheckoutAction(input: CheckoutInput) {
     orderNumber,
     invoiceNumber,
     customer: validated.fullName,
-    email: validated.email,
+    email: currentUser.email,
     phone: validated.phone,
     emirate: validated.emirate,
     address: `${validated.streetAddress}, ${validated.area}${
@@ -313,8 +325,36 @@ export async function processCheckoutAction(input: CheckoutInput) {
     }))
   );
 
-  // Also sync to Supabase Database if credentials are provided
+  // 11. Save delivery address & sync order to Supabase Database
   try {
+    const shouldSaveAddress = validated.saveAddress !== false;
+    if (shouldSaveAddress) {
+      const existingAddrs = await getUserAddressesAction();
+      const matchingExisting = existingAddrs.find(
+        (a) =>
+          a.emirate.toLowerCase() === validated.emirate.toLowerCase() &&
+          a.area.toLowerCase().trim() === validated.area.toLowerCase().trim() &&
+          a.streetAddress.toLowerCase().trim() === validated.streetAddress.toLowerCase().trim() &&
+          (a.buildingName || "").toLowerCase().trim() ===
+            validated.buildingName.toLowerCase().trim() &&
+          (a.apartmentNumber || "").toLowerCase().trim() ===
+            validated.apartmentNumber.toLowerCase().trim()
+      );
+
+      if (!matchingExisting) {
+        await saveUserAddressAction({
+          recipientName: validated.fullName.trim(),
+          phone: validated.phone.trim(),
+          emirate: validated.emirate,
+          area: validated.area.trim(),
+          streetAddress: validated.streetAddress.trim(),
+          buildingName: validated.buildingName.trim(),
+          apartmentNumber: validated.apartmentNumber.trim(),
+          isDefault: existingAddrs.length === 0,
+        });
+      }
+    }
+
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (serviceKey && serviceKey !== "dummy-service-role-key" && !serviceKey.startsWith("dummy")) {
       const supabase = createAdminClient();
@@ -324,8 +364,9 @@ export async function processCheckoutAction(input: CheckoutInput) {
           : validated.paymentMethod;
       await (supabase.from("orders") as any).insert({
         order_number: orderNumber,
+        user_id: currentUser.id,
         guest_name: validated.fullName,
-        guest_email: validated.email,
+        guest_email: currentUser.email,
         guest_phone: validated.phone,
         shipping_address: {
           emirate: validated.emirate,
@@ -352,7 +393,7 @@ export async function processCheckoutAction(input: CheckoutInput) {
       });
     }
   } catch (supabaseErr) {
-    console.warn("Supabase order sync note (stored locally in server persistent store):", supabaseErr);
+    console.warn("Supabase order/address sync note:", supabaseErr);
   }
 
   revalidatePath("/catalogue");
@@ -362,6 +403,7 @@ export async function processCheckoutAction(input: CheckoutInput) {
   revalidatePath("/admin/invoices");
   revalidatePath("/admin");
   revalidatePath("/account/orders");
+  revalidatePath("/account/addresses");
   revalidatePath("/account");
 
   return {

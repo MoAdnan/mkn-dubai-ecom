@@ -96,7 +96,7 @@ export default function SavedAddressesPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      await saveUserAddressAction({
+      const res = await saveUserAddressAction({
         id: editingId || undefined,
         recipientName,
         phone,
@@ -107,6 +107,10 @@ export default function SavedAddressesPage() {
         apartmentNumber,
         isDefault,
       });
+      if (!res.success) {
+        alert(res.error || "Failed to save address. Please check your details.");
+        return;
+      }
       setIsModalOpen(false);
       await fetchAddresses();
     } catch (err) {

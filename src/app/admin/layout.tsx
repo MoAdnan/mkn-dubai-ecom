@@ -30,10 +30,9 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   getCurrentUserAction,
-  fastLoginAction,
   logoutAction,
 } from "@/app/actions/auth";
-import type { AuthUser, UserRole } from "@/lib/services/auth-service";
+import type { AuthUser } from "@/lib/services/auth-service";
 
 interface NavItem {
   name: string;
@@ -81,19 +80,6 @@ export default function AdminLayout({
       mounted = false;
     };
   }, [pathname]);
-
-  const handleFastLogin = async (role: UserRole) => {
-    setActionLoading(true);
-    try {
-      const res = await fastLoginAction(role);
-      setUser(res.user);
-      router.refresh();
-    } catch (err) {
-      console.error("Fast login error:", err);
-    } finally {
-      setActionLoading(false);
-    }
-  };
 
   const handleLogout = async () => {
     setActionLoading(true);
@@ -158,58 +144,6 @@ export default function AdminLayout({
                 "You are currently unauthenticated. This system is restricted to authorized MKN Electronics Dubai Operations Staff and Executive Administrators."
               )}
             </p>
-          </div>
-
-          {/* Quick Fast Login for Instant Testing */}
-          <div className="p-4 rounded-2xl bg-muted/40 border border-border/60 space-y-2.5 text-left">
-            <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>Instant Role Switcher (1-Click Authentication)</span>
-            </div>
-
-            <button
-              type="button"
-              disabled={actionLoading}
-              onClick={() => handleFastLogin("admin")}
-              className="w-full flex items-center justify-between p-3 rounded-xl bg-card border border-border/70 hover:border-cyan-500/50 hover:bg-cyan-500/5 text-xs transition-colors group cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center font-bold text-xs">
-                  👑
-                </div>
-                <div>
-                  <p className="font-bold text-foreground group-hover:text-cyan-400 transition-colors">
-                    Executive Administrator
-                  </p>
-                  <p className="text-[10px] text-muted-foreground">
-                    admin@mknelectronics.ae • Full privileges
-                  </p>
-                </div>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all" />
-            </button>
-
-            <button
-              type="button"
-              disabled={actionLoading}
-              onClick={() => handleFastLogin("staff")}
-              className="w-full flex items-center justify-between p-3 rounded-xl bg-card border border-border/70 hover:border-amber-500/50 hover:bg-amber-500/5 text-xs transition-colors group cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold text-xs">
-                  💼
-                </div>
-                <div>
-                  <p className="font-bold text-foreground group-hover:text-amber-400 transition-colors">
-                    Operations Staff
-                  </p>
-                  <p className="text-[10px] text-muted-foreground">
-                    staff@mknelectronics.ae • Orders & Stock
-                  </p>
-                </div>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
-            </button>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2 pt-1">
@@ -360,19 +294,8 @@ export default function AdminLayout({
               <p className="text-[10px] text-muted-foreground truncate">{user.email}</p>
             </div>
 
-            {/* Quick Fast Switch / Logout buttons */}
-            <div className="pt-2 border-t border-border/30 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={() => handleFastLogin(isAdmin ? "staff" : "admin")}
-                className="text-[10px] text-cyan-400 hover:underline flex items-center gap-1"
-                title={`Switch session to ${isAdmin ? "staff" : "admin"}`}
-              >
-                <RefreshCw className="w-2.5 h-2.5" />
-                <span>Switch to {isAdmin ? "Staff" : "Admin"}</span>
-              </button>
-
+            {/* Logout button */}
+            <div className="pt-2 border-t border-border/30 flex items-center justify-end">
               <button
                 type="button"
                 disabled={actionLoading}
@@ -462,14 +385,6 @@ export default function AdminLayout({
                 >
                   Return to Orders Dashboard
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => handleFastLogin("admin")}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors flex items-center justify-center gap-1.5"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Switch to Admin Account</span>
-                </button>
               </div>
             </div>
           ) : (

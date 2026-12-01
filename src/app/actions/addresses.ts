@@ -1,7 +1,9 @@
 "use server";
 
+import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { getCurrentUserAction } from "@/app/actions/auth";
+import { isValidUuid } from "@/lib/services/auth-service";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export interface UserAddress {
@@ -18,21 +20,19 @@ export interface UserAddress {
   createdAt?: string;
 }
 
-// In-memory fallback if Supabase table is unreachable
-let localAddresses: Record<string, UserAddress[]> = {};
-
 export async function getUserAddressesAction(): Promise<UserAddress[]> {
   const user = await getCurrentUserAction();
-  if (!user) return [];
+  if (!user || !isValidUuid(user.id)) return [];
 
   try {
     const supabase = createAdminClient();
     const { data, error } = await (supabase.from("addresses") as any)
       .select("*")
       .eq("user_id", user.id)
-      .order("is_default", { ascending: false });
+      .order("is_default", { ascending: false })
+      .order("created_at", { ascending: false });
 
-    if (!error && data && data.length > 0) {
+    if (!error && data) {
       return data.map((a: any) => ({
         id: a.id,
         recipientName: a.recipient_name,
@@ -51,88 +51,118 @@ export async function getUserAddressesAction(): Promise<UserAddress[]> {
     console.warn("Supabase addresses fetch note:", err);
   }
 
-  return localAddresses[user.id] || [];
+  return [];
 }
 
 export async function saveUserAddressAction(
   address: Omit<UserAddress, "id"> & { id?: string }
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; address?: UserAddress; error?: string }> {
   const user = await getCurrentUserAction();
-  if (!user) {
-    return { success: false, error: "Authentication required." };
+  if (!user || !isValidUuid(user.id)) {
+    return { success: false, error: "Authentication required. Please sign in to save an address." };
   }
 
-  const addrId = address.id || `addr-${Date.now()}`;
+  if (!address.recipientName?.trim() || !address.phone?.trim()) {
+    return { success: false, error: "Recipient name and phone number are required." };
+  }
+  if (!address.area?.trim() || !address.streetAddress?.trim()) {
+    return { success: false, error: "Area and street address are required." };
+  }
+
+  const addrId = isValidUuid(address.id) ? address.id! : crypto.randomUUID();
 
   try {
     const supabase = createAdminClient();
 
-    // If this address is set as default, remove default from others
+    // Ensure profile exists for this authenticated user before inserting address FK
+    await (supabase.from("profiles") as any).upsert({
+      id: user.id,
+      email: user.email,
+      full_name: user.name,
+      phone: user.phone || address.phone.trim(),
+      role: user.role,
+      updated_at: new Date().toISOString(),
+    });
+
     if (address.isDefault) {
       await (supabase.from("addresses") as any)
         .update({ is_default: false })
         .eq("user_id", user.id);
     }
 
-    await (supabase.from("addresses") as any).upsert({
-      id: addrId,
-      user_id: user.id,
-      recipient_name: address.recipientName,
-      phone: address.phone,
-      emirate: address.emirate,
-      area: address.area,
-      street_address: address.streetAddress,
-      building_name: address.buildingName || null,
-      apartment_number: address.apartmentNumber || null,
-      landmark: address.landmark || null,
-      is_default: address.isDefault,
-      updated_at: new Date().toISOString(),
-    });
-  } catch (err) {
-    console.warn("Supabase address save note:", err);
-  }
+    const { data, error } = await (supabase.from("addresses") as any)
+      .upsert({
+        id: addrId,
+        user_id: user.id,
+        recipient_name: address.recipientName.trim(),
+        phone: address.phone.trim(),
+        emirate: address.emirate,
+        area: address.area.trim(),
+        street_address: address.streetAddress.trim(),
+        building_name: address.buildingName?.trim() || null,
+        apartment_number: address.apartmentNumber?.trim() || null,
+        landmark: address.landmark?.trim() || null,
+        is_default: Boolean(address.isDefault),
+      })
+      .select("*")
+      .single();
 
-  // Also update local fallback cache
-  const list = localAddresses[user.id] || [];
-  if (address.isDefault) {
-    list.forEach((a) => (a.isDefault = false));
-  }
-  const existingIndex = list.findIndex((a) => a.id === addrId);
-  const newAddr: UserAddress = {
-    ...address,
-    id: addrId,
-  };
-  if (existingIndex >= 0) {
-    list[existingIndex] = newAddr;
-  } else {
-    list.unshift(newAddr);
-  }
-  localAddresses[user.id] = list;
+    if (error) {
+      console.error("Supabase address save error:", error);
+      return { success: false, error: error.message };
+    }
 
-  revalidatePath("/account/addresses");
-  revalidatePath("/account");
-  return { success: true };
+    revalidatePath("/account/addresses");
+    revalidatePath("/account");
+    revalidatePath("/checkout");
+
+    return {
+      success: true,
+      address: data
+        ? {
+            id: data.id,
+            recipientName: data.recipient_name,
+            phone: data.phone,
+            emirate: data.emirate,
+            area: data.area,
+            streetAddress: data.street_address,
+            buildingName: data.building_name || undefined,
+            apartmentNumber: data.apartment_number || undefined,
+            landmark: data.landmark || undefined,
+            isDefault: Boolean(data.is_default),
+            createdAt: data.created_at,
+          }
+        : undefined,
+    };
+  } catch (err: any) {
+    console.error("Supabase address save exception:", err);
+    return { success: false, error: err?.message || "Failed to save address." };
+  }
 }
 
 export async function deleteUserAddressAction(
   addressId: string
 ): Promise<{ success: boolean; error?: string }> {
   const user = await getCurrentUserAction();
-  if (!user) return { success: false, error: "Authentication required." };
+  if (!user || !isValidUuid(user.id)) {
+    return { success: false, error: "Authentication required." };
+  }
 
   try {
     const supabase = createAdminClient();
-    await (supabase.from("addresses") as any)
+    const { error } = await (supabase.from("addresses") as any)
       .delete()
       .eq("id", addressId)
       .eq("user_id", user.id);
-  } catch {}
 
-  if (localAddresses[user.id]) {
-    localAddresses[user.id] = localAddresses[user.id].filter((a) => a.id !== addressId);
+    if (error) {
+      return { success: false, error: error.message };
+    }
+  } catch (err: any) {
+    return { success: false, error: err?.message || "Failed to delete address." };
   }
 
   revalidatePath("/account/addresses");
+  revalidatePath("/checkout");
   return { success: true };
 }
-

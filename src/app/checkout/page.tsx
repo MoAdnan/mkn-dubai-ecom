@@ -19,13 +19,18 @@ import {
   Shield,
   Layers,
   Calendar,
+  MapPin,
+  UserPlus,
+  LogIn,
+  UserCheck,
 } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
 import { formatAED, aedToFils } from "@/lib/utils";
 import { PAYMENT_FEATURES, type PaymentMethod } from "@/lib/config/version";
 import { processCheckoutAction } from "@/app/actions/checkout";
 import { getCurrentUserAction } from "@/app/actions/auth";
-import { getUserAddressesAction } from "@/app/actions/addresses";
+import { getUserAddressesAction, type UserAddress } from "@/app/actions/addresses";
+import type { AuthUser } from "@/lib/services/auth-service";
 
 const UAE_EMIRATES = [
   "Dubai",
@@ -68,13 +73,35 @@ function CheckoutForm() {
   const [expiryDate, setExpiryDate] = React.useState("");
   const [cvv, setCvv] = React.useState("");
 
+  // Auth & Saved Profile State
+  const [currentUser, setCurrentUser] = React.useState<AuthUser | null | undefined>(undefined);
+  const [savedAddresses, setSavedAddresses] = React.useState<UserAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = React.useState<string>("new");
+  const [saveAddress, setSaveAddress] = React.useState(true);
+
+  const applySavedAddress = (addr: UserAddress) => {
+    setSelectedAddressId(addr.id);
+    if (addr.emirate && (UAE_EMIRATES as readonly string[]).includes(addr.emirate)) {
+      setEmirate(addr.emirate as any);
+    }
+    if (addr.area) setArea(addr.area);
+    if (addr.streetAddress) setStreetAddress(addr.streetAddress);
+    if (addr.buildingName) setBuildingName(addr.buildingName);
+    if (addr.apartmentNumber) setApartmentNumber(addr.apartmentNumber);
+    if (addr.recipientName) setFullName(addr.recipientName);
+    if (addr.phone && !addr.phone.includes("0000")) {
+      setPhone(addr.phone);
+    }
+  };
+
   // Sync with real authenticated user and their saved Supabase address
   React.useEffect(() => {
     Promise.all([getCurrentUserAction(), getUserAddressesAction()])
       .then(([user, addresses]) => {
+        setCurrentUser(user);
         if (user) {
           setFullName((prev) => prev || user.name || "");
-          setEmail((prev) => prev || user.email || "");
+          setEmail(user.email || "");
           if (user.phone && !user.phone.includes("0000")) {
             setPhone((prev) => prev || user.phone);
           }
@@ -89,23 +116,16 @@ function CheckoutForm() {
         }
 
         if (addresses && addresses.length > 0) {
+          setSavedAddresses(addresses);
           const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0];
           if (defaultAddr) {
-            if (defaultAddr.emirate && (UAE_EMIRATES as readonly string[]).includes(defaultAddr.emirate)) {
-              setEmirate(defaultAddr.emirate as any);
-            }
-            if (defaultAddr.area) setArea((prev) => prev || defaultAddr.area);
-            if (defaultAddr.streetAddress) setStreetAddress((prev) => prev || defaultAddr.streetAddress);
-            if (defaultAddr.buildingName) setBuildingName((prev) => prev || defaultAddr.buildingName || "");
-            if (defaultAddr.apartmentNumber) setApartmentNumber((prev) => prev || defaultAddr.apartmentNumber || "");
-            if (defaultAddr.recipientName) setFullName((prev) => prev || defaultAddr.recipientName);
-            if (defaultAddr.phone && !defaultAddr.phone.includes("0000")) {
-              setPhone((prev) => prev || defaultAddr.phone);
-            }
+            applySavedAddress(defaultAddr);
           }
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        setCurrentUser(null);
+      });
   }, []);
 
   const [loading, setLoading] = React.useState(false);
@@ -385,6 +405,7 @@ function CheckoutForm() {
         deliveryMethod,
         paymentMethod,
         couponCode: couponCode || undefined,
+        saveAddress,
         cardDetails:
           PAYMENT_FEATURES.onlinePaymentsEnabled && paymentMethod === "card_stripe"
             ? {
@@ -435,6 +456,72 @@ function CheckoutForm() {
         >
           Browse Catalogue
         </Link>
+      </div>
+    );
+  }
+
+  // Loading auth state
+  if (currentUser === undefined) {
+    return (
+      <div className="py-24 text-center flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-7 h-7 animate-spin text-cyan-400" />
+        <p className="text-xs text-muted-foreground">Verifying your MKN Dubai profile...</p>
+      </div>
+    );
+  }
+
+  // Mandatory Customer Profile Gate before Ordering
+  if (currentUser === null) {
+    return (
+      <div className="max-w-xl mx-auto py-8">
+        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 shadow-2xl space-y-6 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mx-auto">
+            <Lock className="w-8 h-8" />
+          </div>
+
+          <div className="space-y-2">
+            <span className="inline-block px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-[11px] font-mono font-bold uppercase">
+              Profile Required to Order
+            </span>
+            <h2 className="font-heading text-2xl font-black text-foreground">
+              Create Your Profile or Sign In to Continue
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              For your order security and fast repeat deliveries, you must create a customer profile or sign in first. Your UAE delivery address, order history, and official FTA tax invoices will be saved directly to your account.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-muted/30 border border-border/60 text-xs flex items-center justify-between">
+            <span className="text-muted-foreground">
+              Cart Items Waiting: <strong className="text-foreground">{items.length}</strong>
+            </span>
+            <span className="font-mono font-bold text-cyan-400">
+              Subtotal: {formatAED(subtotalFils)}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <Link
+              href="/account/register?redirect=/checkout"
+              className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-white font-bold text-xs shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Create Profile & Continue</span>
+            </Link>
+
+            <Link
+              href="/account/login?redirect=/checkout"
+              className="w-full py-3.5 px-4 rounded-xl border border-border/80 bg-card hover:bg-muted text-foreground font-bold text-xs transition-colors flex items-center justify-center gap-2"
+            >
+              <LogIn className="w-4 h-4 text-cyan-400" />
+              <span>Sign In to Profile</span>
+            </Link>
+          </div>
+
+          <p className="text-[11px] text-muted-foreground">
+            Your shopping cart items stay preserved while you create your profile or sign in.
+          </p>
+        </div>
       </div>
     );
   }
@@ -544,12 +631,73 @@ function CheckoutForm() {
           <div className="lg:col-span-7 space-y-8">
             {/* 1. Contact & Customer Details */}
             <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-4">
-              <h2 className="font-heading font-bold text-base text-foreground flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-mono flex items-center justify-center font-bold">
-                  1
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 className="font-heading font-bold text-base text-foreground flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-mono flex items-center justify-center font-bold">
+                    1
+                  </span>
+                  <span>Contact & Shipping Details</span>
+                </h2>
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full w-fit">
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>Signed in as {currentUser.name}</span>
                 </span>
-                <span>Contact & Shipping Details</span>
-              </h2>
+              </div>
+
+              {/* Saved Delivery Addresses Quick Selector */}
+              {savedAddresses.length > 0 && (
+                <div className="space-y-2 pt-1">
+                  <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Saved Profile Addresses</span>
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    {savedAddresses.map((addr) => (
+                      <button
+                        key={addr.id}
+                        type="button"
+                        onClick={() => applySavedAddress(addr)}
+                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                          selectedAddressId === addr.id
+                            ? "border-cyan-500 bg-cyan-500/10 ring-1 ring-cyan-500/30"
+                            : "border-border/70 hover:border-border bg-muted/20"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="font-bold text-foreground truncate">{addr.recipientName}</span>
+                          {addr.isDefault && (
+                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400">
+                              DEFAULT
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-muted-foreground line-clamp-1">
+                          {addr.buildingName ? `${addr.buildingName}, ` : ""}
+                          {addr.streetAddress}, {addr.area}, {addr.emirate}
+                        </p>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedAddressId("new");
+                        setArea("");
+                        setStreetAddress("");
+                        setBuildingName("");
+                        setApartmentNumber("");
+                      }}
+                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 ${
+                        selectedAddressId === "new"
+                          ? "border-cyan-500 bg-cyan-500/10 ring-1 ring-cyan-500/30 text-cyan-400"
+                          : "border-dashed border-border/80 hover:border-cyan-500/50 text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <MapPin className="w-4 h-4 flex-shrink-0" />
+                      <span className="font-semibold text-xs">+ Use / Save a New Address</span>
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
@@ -578,29 +726,19 @@ function CheckoutForm() {
 
                 <div>
                   <label className="font-medium text-foreground block mb-1">
-                    Email Address (For Tax Invoice) *
+                    Email Address (Profile & Tax Invoice) *
                   </label>
                   <input
                     id="field-email"
                     type="email"
+                    readOnly
                     placeholder="name@example.com"
                     value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      clearFieldError("email");
-                    }}
-                    className={`w-full p-2.5 rounded-xl bg-muted/40 border transition-colors focus:outline-none ${
-                      fieldErrors.email
-                        ? "border-rose-500 bg-rose-500/5 focus:border-rose-500"
-                        : "border-border/80 focus:border-cyan-500"
-                    }`}
+                    className="w-full p-2.5 rounded-xl bg-muted/60 border border-border/60 text-muted-foreground cursor-not-allowed focus:outline-none"
                   />
-                  {fieldErrors.email && (
-                    <p className="mt-1 text-[11px] text-rose-400 font-medium flex items-center gap-1">
-                      <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                      <span>{fieldErrors.email}</span>
-                    </p>
-                  )}
+                  <p className="mt-1 text-[10px] text-muted-foreground">
+                    Linked to your MKN profile & order history
+                  </p>
                 </div>
 
                 <div>
@@ -760,6 +898,19 @@ function CheckoutForm() {
                     </p>
                   )}
                 </div>
+              </div>
+
+              {/* Save Delivery Address Toggle */}
+              <div className="pt-2 border-t border-border/40">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={saveAddress}
+                    onChange={(e) => setSaveAddress(e.target.checked)}
+                    className="rounded border-border text-cyan-500 focus:ring-cyan-500"
+                  />
+                  <span>Save this delivery address to my MKN profile for future orders</span>
+                </label>
               </div>
 
               {/* B2B / Tax Invoice Details */}
