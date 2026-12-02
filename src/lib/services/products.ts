@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/client";
-import { getStoredProducts } from "@/lib/services/persistent-store";
 import type { DemoProduct } from "@/lib/products-data";
+
+export const DEFAULT_PRODUCT_IMAGE =
+  "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80";
 
 export interface GetProductsParams {
   category?: string;
@@ -12,6 +14,73 @@ export interface GetProductsParams {
   dealsOnly?: boolean;
 }
 
+export function mapSupabaseProductRow(p: any): DemoProduct {
+  const sortedImages = [...(p.product_images || [])]
+    .filter((img: any) => img.image_url && String(img.image_url).trim().length > 0)
+    .sort((a: any, b: any) => {
+      if (Boolean(a.is_primary) !== Boolean(b.is_primary)) {
+        return a.is_primary ? -1 : 1;
+      }
+      return (Number(a.display_order) || 0) - (Number(b.display_order) || 0);
+    })
+    .map((img: any, idx: number) => ({
+      url: String(img.image_url).trim(),
+      alt: img.alt_text || p.title,
+      is_primary: img.is_primary ?? idx === 0,
+    }));
+
+  return {
+    id: p.id,
+    category_id: p.category_id || "",
+    category_name: p.categories?.name || "General",
+    category_slug: p.categories?.slug || "general",
+    brand_id: p.brand_id || "",
+    brand_name: p.brands?.name || "Generic",
+    brand_slug: p.brands?.slug || "generic",
+    title: p.title,
+    slug: p.slug,
+    short_description: p.short_description || "",
+    description: p.description || "",
+    sku: p.sku,
+    base_price_fils: Number(p.base_price_fils) || 0,
+    sale_price_fils:
+      p.sale_price_fils !== null && p.sale_price_fils !== undefined
+        ? Number(p.sale_price_fils)
+        : null,
+    stock_quantity: Number(p.stock_quantity) || 0,
+    rating: Number(p.rating) || 5.0,
+    reviews_count: Number(p.reviews_count) || 0,
+    is_featured: Boolean(p.is_featured),
+    is_deal: Boolean(p.is_deal),
+    warranty_months: Number(p.warranty_months) || 12,
+    warranty_type: p.warranty_type || "Official UAE Distributor Warranty",
+    images:
+      sortedImages.length > 0
+        ? sortedImages
+        : [
+            {
+              url: DEFAULT_PRODUCT_IMAGE,
+              alt: p.title,
+              is_primary: true,
+            },
+          ],
+    variants: (p.product_variants || []).map((v: any) => ({
+      id: v.id,
+      title: v.title,
+      sku: v.sku,
+      price_fils: Number(v.price_fils) || 0,
+      sale_price_fils:
+        v.sale_price_fils !== null && v.sale_price_fils !== undefined
+          ? Number(v.sale_price_fils)
+          : null,
+      stock: Number(v.stock_quantity) || 0,
+      color: v.color,
+      storage: v.storage,
+    })),
+    specs: p.specs || {},
+  };
+}
+
 export async function getProducts(params: GetProductsParams = {}): Promise<DemoProduct[]> {
   try {
     const supabase = createClient();
@@ -21,10 +90,11 @@ export async function getProducts(params: GetProductsParams = {}): Promise<DemoP
         *,
         categories (id, name, slug),
         brands (id, name, slug),
-        product_images (image_url, alt_text, is_primary),
+        product_images (image_url, alt_text, is_primary, display_order),
         product_variants (id, title, sku, price_fils, sale_price_fils, stock_quantity, color, storage)
       `)
-      .eq("is_published", true);
+      .eq("is_published", true)
+      .order("created_at", { ascending: false });
 
     if (params.dealsOnly) {
       query = query.eq("is_deal", true);
@@ -33,87 +103,18 @@ export async function getProducts(params: GetProductsParams = {}): Promise<DemoP
     const { data, error } = await query;
     if (error) {
       console.warn("Supabase products query error:", error.message);
-      // Check local store as fallback
-      const stored = getStoredProducts();
-      return filterDemoProducts(stored, params);
+      return [];
     }
 
     if (!data || data.length === 0) {
-      const stored = getStoredProducts();
-      return filterDemoProducts(stored, params);
+      return [];
     }
 
-    // Map Supabase rows to uniform DemoProduct interface
-    const mapped: DemoProduct[] = data.map((p: any) => ({
-      id: p.id,
-      category_id: p.category_id,
-      category_name: p.categories?.name || "General",
-      category_slug: p.categories?.slug || "general",
-      brand_id: p.brand_id,
-      brand_name: p.brands?.name || "Generic",
-      brand_slug: p.brands?.slug || "generic",
-      title: p.title,
-      slug: p.slug,
-      short_description: p.short_description || "",
-      description: p.description || "",
-      sku: p.sku,
-      base_price_fils: p.base_price_fils,
-      sale_price_fils: p.sale_price_fils,
-      stock_quantity: p.stock_quantity,
-      rating: Number(p.rating) || 5.0,
-      reviews_count: p.reviews_count || 0,
-      is_featured: p.is_featured,
-      is_deal: p.is_deal,
-      warranty_months: p.warranty_months,
-      warranty_type: p.warranty_type,
-      images: (() => {
-        const dbImages = (p.product_images || [])
-          .filter((img: any) => img.image_url && img.image_url.trim().length > 0)
-          .map((img: any) => ({
-            url: img.image_url,
-            alt: img.alt_text || p.title,
-            is_primary: img.is_primary ?? true,
-          }));
-
-        if (dbImages.length > 0) return dbImages;
-
-        // Fallback to local store images if Supabase relations aren't populated
-        const stored = getStoredProducts();
-        const localMatch = stored.find(
-          (s) => s.sku === p.sku || s.slug === p.slug || s.id === p.id
-        );
-        if (localMatch?.images && localMatch.images.length > 0) {
-          const validLocal = localMatch.images.filter((img) => img.url && img.url.trim().length > 0);
-          if (validLocal.length > 0) return validLocal;
-        }
-
-        // Guaranteed valid image fallback
-        return [
-          {
-            url: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80",
-            alt: p.title,
-            is_primary: true,
-          },
-        ];
-      })(),
-      variants: (p.product_variants || []).map((v: any) => ({
-        id: v.id,
-        title: v.title,
-        sku: v.sku,
-        price_fils: v.price_fils,
-        sale_price_fils: v.sale_price_fils,
-        stock: v.stock_quantity,
-        color: v.color,
-        storage: v.storage,
-      })),
-      specs: p.specs || {},
-    }));
-
+    const mapped: DemoProduct[] = data.map(mapSupabaseProductRow);
     return filterDemoProducts(mapped, params);
   } catch (err) {
     console.error("Products service error:", err);
-    const stored = getStoredProducts();
-    return filterDemoProducts(stored, params);
+    return [];
   }
 }
 

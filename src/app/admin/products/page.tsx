@@ -3,7 +3,6 @@
 import * as React from "react";
 import Image from "next/image";
 import {
-  Package,
   Plus,
   Search,
   Edit2,
@@ -13,9 +12,8 @@ import {
   Loader2,
   CheckCircle2,
   UploadCloud,
-  ImageIcon,
   AlertCircle,
-  ExternalLink,
+  RefreshCw,
 } from "lucide-react";
 import { type DemoProduct } from "@/lib/products-data";
 import { formatAED, aedToFils } from "@/lib/utils";
@@ -27,54 +25,76 @@ import {
   uploadProductImageAction,
 } from "@/app/actions/admin-products";
 
+const PRESET_BRANDS = ["Apple", "Samsung", "Sony", "ASUS ROG", "Bose", "LG", "DJI", "Generic"];
+const PRESET_CATEGORIES = [
+  "Smartphones",
+  "Laptops & Computing",
+  "Audio & Hi-Fi",
+  "Wearables",
+  "Gaming & Consoles",
+  "Smart Living & TVs",
+  "General",
+];
+
 export default function AdminProductsPage() {
   const [products, setProducts] = React.useState<DemoProduct[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
+  const [deletingId, setDeletingId] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState("");
   const [editingProduct, setEditingProduct] = React.useState<DemoProduct | null>(null);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [notification, setNotification] = React.useState<string | null>(null);
+  const [pageError, setPageError] = React.useState<string | null>(null);
+  const [modalError, setModalError] = React.useState<string | null>(null);
 
   // Form State
   const [title, setTitle] = React.useState("");
   const [brandName, setBrandName] = React.useState("Apple");
   const [categoryName, setCategoryName] = React.useState("Smartphones");
   const [sku, setSku] = React.useState("");
-  const [priceAED, setPriceAED] = React.useState(4999);
-  const [salePriceAED, setSalePriceAED] = React.useState<number | undefined>(undefined);
-  const [stock, setStock] = React.useState(25);
-  const [imageUrl, setImageUrl] = React.useState(
-    "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80"
-  );
+  const [priceAED, setPriceAED] = React.useState<string>("1999");
+  const [salePriceAED, setSalePriceAED] = React.useState<string>("");
+  const [stock, setStock] = React.useState<string>("20");
+  const [warrantyMonths, setWarrantyMonths] = React.useState<string>("12");
+  const [shortDescription, setShortDescription] = React.useState("");
+  const [description, setDescription] = React.useState("");
+  const [isFeatured, setIsFeatured] = React.useState(false);
+  const [isDeal, setIsDeal] = React.useState(false);
+  const [imageUrl, setImageUrl] = React.useState("");
   const [isUploadingImage, setIsUploadingImage] = React.useState(false);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
   const [showUrlInput, setShowUrlInput] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
-  // Load from persistent store on mount
-  React.useEffect(() => {
-    async function load() {
-      try {
-        const data = await getAdminProductsAction();
-        setProducts(data);
-      } finally {
-        setLoading(false);
-      }
+  const loadProducts = React.useCallback(async () => {
+    setLoading(true);
+    setPageError(null);
+    try {
+      const data = await getAdminProductsAction();
+      setProducts(data);
+    } catch (err: any) {
+      setPageError(err?.message || "Failed to load products from Supabase.");
+    } finally {
+      setLoading(false);
     }
-    load();
   }, []);
+
+  React.useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
 
   const showToast = (msg: string) => {
     setNotification(msg);
-    setTimeout(() => setNotification(null), 3000);
+    setTimeout(() => setNotification(null), 3500);
   };
 
   const filtered = products.filter(
     (p) =>
       p.title.toLowerCase().includes(search.toLowerCase()) ||
       p.sku.toLowerCase().includes(search.toLowerCase()) ||
-      p.brand_name.toLowerCase().includes(search.toLowerCase())
+      p.brand_name.toLowerCase().includes(search.toLowerCase()) ||
+      p.category_name.toLowerCase().includes(search.toLowerCase())
   );
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,12 +128,20 @@ export default function AdminProductsPage() {
   const openCreateModal = () => {
     setEditingProduct(null);
     setTitle("");
+    setBrandName("Apple");
+    setCategoryName("Smartphones");
     setSku(`${BRAND.skuPrefix}-${Date.now().toString().slice(-6)}`);
-    setPriceAED(1999);
-    setSalePriceAED(undefined);
-    setStock(20);
+    setPriceAED("1999");
+    setSalePriceAED("");
+    setStock("20");
+    setWarrantyMonths("12");
+    setShortDescription("New flagship device with official UAE warranty.");
+    setDescription("Official distributor stock with 1-year warranty and same-day delivery.");
+    setIsFeatured(false);
+    setIsDeal(false);
     setImageUrl("");
     setUploadError(null);
+    setModalError(null);
     setShowUrlInput(false);
     setIsModalOpen(true);
   };
@@ -121,14 +149,22 @@ export default function AdminProductsPage() {
   const openEditModal = (product: DemoProduct) => {
     setEditingProduct(product);
     setTitle(product.title);
-    setBrandName(product.brand_name);
-    setCategoryName(product.category_name);
+    setBrandName(product.brand_name || "Generic");
+    setCategoryName(product.category_name || "General");
     setSku(product.sku);
-    setPriceAED(product.base_price_fils / 100);
-    setSalePriceAED(product.sale_price_fils ? product.sale_price_fils / 100 : undefined);
-    setStock(product.stock_quantity);
+    setPriceAED(String(product.base_price_fils / 100));
+    setSalePriceAED(
+      product.sale_price_fils ? String(product.sale_price_fils / 100) : ""
+    );
+    setStock(String(product.stock_quantity));
+    setWarrantyMonths(String(product.warranty_months || 12));
+    setShortDescription(product.short_description || "");
+    setDescription(product.description || "");
+    setIsFeatured(Boolean(product.is_featured));
+    setIsDeal(Boolean(product.is_deal));
     setImageUrl(product.images[0]?.url || "");
     setUploadError(null);
+    setModalError(null);
     setShowUrlInput(false);
     setIsModalOpen(true);
   };
@@ -136,80 +172,135 @@ export default function AdminProductsPage() {
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setModalError(null);
 
     try {
+      const parsedPrice = Number(priceAED);
+      const parsedSalePrice = salePriceAED.trim() ? Number(salePriceAED) : undefined;
+      const parsedStock = Number(stock);
+      const parsedWarranty = Number(warrantyMonths);
+
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+        throw new Error("Please enter a valid non-negative price in AED.");
+      }
+      if (
+        parsedSalePrice !== undefined &&
+        (!Number.isFinite(parsedSalePrice) ||
+          parsedSalePrice <= 0 ||
+          parsedSalePrice >= parsedPrice)
+      ) {
+        throw new Error("Sale price must be greater than 0 and lower than base price.");
+      }
+      if (!Number.isFinite(parsedStock) || parsedStock < 0) {
+        throw new Error("Stock quantity cannot be negative.");
+      }
+
       const finalImage =
         imageUrl.trim() ||
         "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1000&q=80";
 
-      let productToSave: DemoProduct;
+      const slugBase = title
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
 
-      if (editingProduct) {
-        productToSave = {
-          ...editingProduct,
-          title,
-          brand_name: brandName,
-          category_name: categoryName,
-          sku,
-          base_price_fils: aedToFils(priceAED),
-          sale_price_fils: salePriceAED ? aedToFils(salePriceAED) : null,
-          stock_quantity: stock,
-          images: [{ url: finalImage, alt: title, is_primary: true }],
-        };
-      } else {
-        productToSave = {
-          id: `prod-${Date.now()}`,
-          category_id: "cat-1",
-          category_name: categoryName,
-          category_slug: categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-          brand_id: "b-1",
-          brand_name: brandName,
-          brand_slug: brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-          title,
-          slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-          short_description: "New flagship device with official UAE warranty.",
-          description: "Official distributor stock with 1-year warranty and same-day delivery.",
-          sku,
-          base_price_fils: aedToFils(priceAED),
-          sale_price_fils: salePriceAED ? aedToFils(salePriceAED) : null,
-          stock_quantity: stock,
-          rating: 5.0,
-          reviews_count: 0,
-          is_featured: false,
-          is_deal: false,
-          warranty_months: 12,
-          warranty_type: "Official UAE Distributor Warranty",
-          images: [{ url: finalImage, alt: title, is_primary: true }],
-          variants: [],
-          specs: { Warranty: "12 Months TDRA approved" },
-        };
-      }
+      const productToSave: DemoProduct = editingProduct
+        ? {
+            ...editingProduct,
+            title: title.trim(),
+            brand_name: brandName,
+            brand_slug: brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+            category_name: categoryName,
+            category_slug: categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+            sku: sku.trim(),
+            base_price_fils: aedToFils(parsedPrice),
+            sale_price_fils:
+              parsedSalePrice !== undefined ? aedToFils(parsedSalePrice) : null,
+            stock_quantity: Math.round(parsedStock),
+            warranty_months: Number.isFinite(parsedWarranty) ? Math.round(parsedWarranty) : 12,
+            short_description: shortDescription.trim(),
+            description: description.trim(),
+            is_featured: isFeatured,
+            is_deal: isDeal,
+            images: [{ url: finalImage, alt: title.trim(), is_primary: true }],
+          }
+        : {
+            id: "new",
+            category_id: "",
+            category_name: categoryName,
+            category_slug: categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+            brand_id: "",
+            brand_name: brandName,
+            brand_slug: brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+            title: title.trim(),
+            slug: slugBase || `product-${Date.now()}`,
+            short_description: shortDescription.trim(),
+            description: description.trim(),
+            sku: sku.trim(),
+            base_price_fils: aedToFils(parsedPrice),
+            sale_price_fils:
+              parsedSalePrice !== undefined ? aedToFils(parsedSalePrice) : null,
+            stock_quantity: Math.round(parsedStock),
+            rating: 5.0,
+            reviews_count: 0,
+            is_featured: isFeatured,
+            is_deal: isDeal,
+            warranty_months: Number.isFinite(parsedWarranty) ? Math.round(parsedWarranty) : 12,
+            warranty_type: "Official UAE Distributor Warranty",
+            images: [{ url: finalImage, alt: title.trim(), is_primary: true }],
+            variants: [],
+            specs: { Warranty: "12 Months TDRA approved" },
+          };
 
-      // Persist to server store & update state
       const updated = await saveProductAction(productToSave);
       setProducts(updated);
       setIsModalOpen(false);
       showToast(
-        editingProduct ? "Product updated successfully!" : "Product created and added to live store!"
+        editingProduct
+          ? "Product updated in Supabase!"
+          : "Product created in Supabase!"
       );
     } catch (err: any) {
-      alert("Failed to save product: " + err?.message);
+      setModalError(err?.message || "Failed to save product to Supabase.");
     } finally {
       setSaving(false);
     }
   };
 
   const handleDeleteProduct = async (id: string, productTitle: string) => {
-    if (confirm(`Are you sure you want to delete "${productTitle}"? It will be removed from the public store.`)) {
-      try {
-        const updated = await deleteProductAction(id);
-        setProducts(updated);
-        showToast("Product deleted successfully.");
-      } catch (err: any) {
-        alert("Failed to delete product: " + err?.message);
-      }
+    if (
+      !confirm(
+        `Are you sure you want to delete "${productTitle}"? It will be permanently removed from Supabase and the public store.`
+      )
+    ) {
+      return;
+    }
+
+    setDeletingId(id);
+    setPageError(null);
+    try {
+      const updated = await deleteProductAction(id);
+      setProducts(updated);
+      showToast(`"${productTitle}" deleted from Supabase.`);
+    } catch (err: any) {
+      setPageError(err?.message || "Failed to delete product from Supabase.");
+    } finally {
+      setDeletingId(null);
     }
   };
+
+  const brandOptions = React.useMemo(() => {
+    return PRESET_BRANDS.includes(brandName)
+      ? PRESET_BRANDS
+      : [brandName, ...PRESET_BRANDS];
+  }, [brandName]);
+
+  const categoryOptions = React.useMemo(() => {
+    return PRESET_CATEGORIES.includes(categoryName)
+      ? PRESET_CATEGORIES
+      : [categoryName, ...PRESET_CATEGORIES];
+  }, [categoryName]);
 
   const exportCSV = () => {
     const headers = "ID,Title,SKU,Brand,Category,Price_AED,Stock\n";
@@ -246,11 +337,20 @@ export default function AdminProductsPage() {
             Product Inventory ({products.length})
           </h1>
           <p className="text-xs text-muted-foreground">
-            Live database-backed catalog. Added or deleted items reflect immediately across the entire store.
+            Live Supabase database catalog. Added, updated, or deleted items reflect immediately across the entire store.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={loadProducts}
+            disabled={loading}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-semibold hover:bg-muted disabled:opacity-50"
+            title="Refresh from Supabase"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>Refresh</span>
+          </button>
           <button
             onClick={exportCSV}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-semibold hover:bg-muted"
@@ -268,13 +368,29 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
+      {pageError && (
+        <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{pageError}</span>
+          </div>
+          <button
+            onClick={() => setPageError(null)}
+            className="text-rose-300 hover:text-white"
+            aria-label="Dismiss error"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Filter / Search Bar */}
       <div className="flex items-center gap-4 bg-card border border-border/80 p-3 rounded-2xl">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search by title, brand, or SKU..."
+            placeholder="Search by title, brand, category, or SKU..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-muted/40 border border-border/70 text-xs focus:outline-none focus:border-cyan-500"
@@ -287,7 +403,20 @@ export default function AdminProductsPage() {
         {loading ? (
           <div className="py-20 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
-            <span>Loading live store inventory...</span>
+            <span>Loading live Supabase inventory...</span>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="py-16 text-center space-y-2">
+            <p className="text-sm font-semibold text-foreground">
+              {products.length === 0
+                ? "No products in Supabase yet."
+                : "No products match your search."}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {products.length === 0
+                ? 'Click "Add Product" to create your first live catalog item in Supabase.'
+                : "Try clearing or adjusting your search query."}
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -320,9 +449,19 @@ export default function AdminProductsPage() {
                           <span className="font-semibold text-foreground line-clamp-1 block max-w-xs">
                             {product.title}
                           </span>
-                          <span className="text-[10px] text-muted-foreground">
-                            {product.warranty_months}M Warranty
-                          </span>
+                          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                            <span>{product.warranty_months}M Warranty</span>
+                            {product.is_featured && (
+                              <span className="px-1.5 py-0.2 rounded bg-cyan-500/15 text-cyan-400 font-semibold">
+                                Featured
+                              </span>
+                            )}
+                            {product.is_deal && (
+                              <span className="px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-400 font-semibold">
+                                Deal
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </td>
@@ -332,7 +471,12 @@ export default function AdminProductsPage() {
                       <span className="text-[11px] text-muted-foreground">{product.category_name}</span>
                     </td>
                     <td className="py-3 px-4 font-mono font-bold text-foreground">
-                      {formatAED(product.sale_price_fils || product.base_price_fils)}
+                      <span>{formatAED(product.sale_price_fils || product.base_price_fils)}</span>
+                      {product.sale_price_fils && (
+                        <span className="block text-[10px] text-muted-foreground line-through font-normal">
+                          {formatAED(product.base_price_fils)}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-4">
                       <span
@@ -353,17 +497,23 @@ export default function AdminProductsPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => openEditModal(product)}
-                          className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-cyan-400"
+                          disabled={deletingId === product.id}
+                          className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-cyan-400 disabled:opacity-40"
                           aria-label="Edit product"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDeleteProduct(product.id, product.title)}
-                          className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
+                          disabled={deletingId === product.id}
+                          className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive disabled:opacity-40"
                           aria-label="Delete product"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          {deletingId === product.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-400" />
+                          ) : (
+                            <Trash2 className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       </div>
                     </td>
@@ -378,10 +528,10 @@ export default function AdminProductsPage() {
       {/* Add / Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl bg-card border border-border/80 p-6 space-y-4 shadow-2xl">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-card border border-border/80 p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-border/40">
               <h2 className="font-heading font-bold text-base text-foreground">
-                {editingProduct ? "Edit Product" : "Create New Product (Live Storefront)"}
+                {editingProduct ? "Edit Supabase Product" : "Create New Product (Supabase)"}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -390,6 +540,13 @@ export default function AdminProductsPage() {
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {modalError && (
+              <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{modalError}</span>
+              </div>
+            )}
 
             <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
               <div>
@@ -412,13 +569,11 @@ export default function AdminProductsPage() {
                     onChange={(e) => setBrandName(e.target.value)}
                     className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
                   >
-                    <option value="Apple">Apple</option>
-                    <option value="Samsung">Samsung</option>
-                    <option value="Sony">Sony</option>
-                    <option value="ASUS ROG">ASUS ROG</option>
-                    <option value="Bose">Bose</option>
-                    <option value="LG">LG</option>
-                    <option value="DJI">DJI</option>
+                    {brandOptions.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -429,18 +584,17 @@ export default function AdminProductsPage() {
                     onChange={(e) => setCategoryName(e.target.value)}
                     className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
                   >
-                    <option value="Smartphones">Smartphones</option>
-                    <option value="Laptops & Computing">Laptops & Computing</option>
-                    <option value="Audio & Hi-Fi">Audio & Hi-Fi</option>
-                    <option value="Wearables">Wearables</option>
-                    <option value="Gaming & Consoles">Gaming & Consoles</option>
-                    <option value="Smart Living & TVs">Smart Living & TVs</option>
+                    {categoryOptions.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="col-span-2 sm:col-span-1">
                   <label className="font-semibold block mb-1">SKU *</label>
                   <input
                     type="text"
@@ -454,9 +608,23 @@ export default function AdminProductsPage() {
                   <label className="font-semibold block mb-1">Price (AED) *</label>
                   <input
                     type="number"
+                    min="0"
+                    step="0.01"
                     required
                     value={priceAED}
-                    onChange={(e) => setPriceAED(Number(e.target.value))}
+                    onChange={(e) => setPriceAED(e.target.value)}
+                    className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold block mb-1">Sale (AED)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Optional"
+                    value={salePriceAED}
+                    onChange={(e) => setSalePriceAED(e.target.value)}
                     className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs font-mono"
                   />
                 </div>
@@ -464,12 +632,68 @@ export default function AdminProductsPage() {
                   <label className="font-semibold block mb-1">Stock Qty *</label>
                   <input
                     type="number"
+                    min="0"
+                    step="1"
                     required
                     value={stock}
-                    onChange={(e) => setStock(Number(e.target.value))}
+                    onChange={(e) => setStock(e.target.value)}
                     className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs font-mono"
                   />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label className="font-semibold block mb-1">Warranty (Months)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={warrantyMonths}
+                    onChange={(e) => setWarrantyMonths(e.target.value)}
+                    className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs font-mono"
+                  />
+                </div>
+                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/30 border border-border/70 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isFeatured}
+                    onChange={(e) => setIsFeatured(e.target.checked)}
+                    className="accent-cyan-500"
+                  />
+                  <span className="font-semibold text-foreground">Featured Product</span>
+                </label>
+                <label className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/30 border border-border/70 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isDeal}
+                    onChange={(e) => setIsDeal(e.target.checked)}
+                    className="accent-cyan-500"
+                  />
+                  <span className="font-semibold text-foreground">Hot Deal</span>
+                </label>
+              </div>
+
+              <div>
+                <label className="font-semibold block mb-1">Short Description</label>
+                <input
+                  type="text"
+                  placeholder="Brief 1-line summary shown in product cards"
+                  value={shortDescription}
+                  onChange={(e) => setShortDescription(e.target.value)}
+                  className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold block mb-1">Full Description</label>
+                <textarea
+                  rows={3}
+                  placeholder="Detailed specs and distributor warranty notes"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs resize-y"
+                />
               </div>
 
               <div className="space-y-2">

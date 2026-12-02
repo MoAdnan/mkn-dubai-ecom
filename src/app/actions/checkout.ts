@@ -11,7 +11,6 @@ import {
 } from "@/lib/config/version";
 import { getPaymentGateway } from "@/lib/payments/gateway";
 import {
-  getStoredProducts,
   saveStoredOrder,
   reduceProductStock,
 } from "@/lib/services/persistent-store";
@@ -113,9 +112,8 @@ export async function processCheckoutAction(input: CheckoutInput) {
     );
   }
 
-  // 2. Resolve items & prices securely on server from Supabase and persistent store
-  const allLiveProducts = await getProducts();
-  const currentProducts = allLiveProducts.length > 0 ? allLiveProducts : getStoredProducts();
+  // 2. Resolve items & prices securely on server directly from Supabase
+  const currentProducts = await getProducts();
 
   const resolvedItems = validated.items.map((cartItem) => {
     const product = currentProducts.find((p) => p.id === cartItem.productId);
