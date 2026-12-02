@@ -99,3 +99,4 @@ export function BrandLogo({ size = "md", showTagline = false }: BrandLogoProps) 
     </div>
   );
 }
+

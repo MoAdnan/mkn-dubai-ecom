@@ -69,6 +69,58 @@
       }
     }
   ],
-  "orders": [],
-  "invoices": []
+  "orders": [
+    {
+      "id": "367e5a4e-b74d-49ac-a8e8-ecf68fb749a1",
+      "orderNumber": "MKN-2026-78710",
+      "invoiceNumber": "INV-2026-78710",
+      "customer": "anu",
+      "email": "anu@gmail.com",
+      "phone": "0561036858",
+      "emirate": "Dubai",
+      "address": "murar, dear, naif fort, 401",
+      "items": [
+        {
+          "title": "apple",
+          "sku": "MKN-112500",
+          "quantity": 1,
+          "priceFils": 199900
+        }
+      ],
+      "itemsSummary": "apple (x1)",
+      "subtotalFils": 199900,
+      "vatFils": 9519,
+      "shippingFils": 3500,
+      "discountFils": 0,
+      "totalFils": 203400,
+      "paymentMethod": "manual_transfer",
+      "paymentStatus": "pending",
+      "paymentReference": "manual_transfer_1796206026756",
+      "storeVersion": "v1",
+      "orderStatus": "processing",
+      "trackingNumber": "DUB-EXP-78710",
+      "courierName": "Dubai Same-Day Express",
+      "date": "2 Dec 2026",
+      "createdAt": "2026-12-02T10:07:06.756Z",
+      "isB2B": false
+    }
+  ],
+  "invoices": [
+    {
+      "id": "inv-1796206027678",
+      "invoiceNumber": "INV-2026-78710",
+      "orderNumber": "MKN-2026-78710",
+      "invoiceType": "simplified",
+      "issueDate": "2 Dec 2026",
+      "customer": "anu",
+      "email": "anu@gmail.com",
+      "phone": "0561036858",
+      "address": "murar, dear, naif fort, 401",
+      "emirate": "Dubai",
+      "subtotalFils": 199900,
+      "vatFils": 9519,
+      "totalFils": 203400,
+      "createdAt": "2026-12-02T10:07:07.678Z"
+    }
+  ]
 }

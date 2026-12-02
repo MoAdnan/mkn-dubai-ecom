@@ -12,7 +12,7 @@ export const BRAND = {
    * - Leave `logoImageUrl: null` to render the crisp gradient monogram badge (`logoInitials`).
    */
   logoImageUrl: null as string | null,
-  logoInitials: "MK",
+  logoInitials: "MKN",
 
   /**
    * COMPANY & STOREFRONT NAMES
@@ -52,3 +52,4 @@ export const BRAND = {
    */
   skuPrefix: "MKN",
 } as const;
+
