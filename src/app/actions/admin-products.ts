@@ -206,6 +206,11 @@ export async function saveProductAction(product: DemoProduct): Promise<DemoProdu
     throw new Error("Please select or create a category for this product.");
   }
 
+  const cleanBrandName = (product.brand_name || "").trim();
+  if (!cleanBrandName || cleanBrandName.toLowerCase() === "generic") {
+    throw new Error("Please select or create a brand for this product.");
+  }
+
   const [categoryId, brandId] = await Promise.all([
     ensureTaxonomyId(
       supabase,
@@ -213,7 +218,7 @@ export async function saveProductAction(product: DemoProduct): Promise<DemoProdu
       cleanCategoryName,
       CATEGORY_SLUG_MAP
     ),
-    ensureTaxonomyId(supabase, "brands", (product.brand_name || "").trim() || "Generic"),
+    ensureTaxonomyId(supabase, "brands", cleanBrandName),
   ]);
 
   const desiredSlug = existingRow ? product.slug || cleanTitle : cleanTitle;

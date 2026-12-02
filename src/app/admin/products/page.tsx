@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import Image from "next/image";
 import {
   Plus,
@@ -26,20 +27,11 @@ import {
 } from "@/app/actions/admin-products";
 import { getAdminCategoriesDataAction } from "@/app/actions/admin-categories";
 
-const PRESET_BRANDS = ["Apple", "Samsung", "Sony", "ASUS ROG", "Bose", "LG", "DJI"];
-const PRESET_CATEGORIES = [
-  "Smartphones",
-  "Laptops & Computing",
-  "Audio & Hi-Fi",
-  "Wearables",
-  "Gaming & Consoles",
-  "Smart Living & TVs",
-];
-
 export default function AdminProductsPage() {
   const [products, setProducts] = React.useState<DemoProduct[]>([]);
   const [dbCategoryNames, setDbCategoryNames] = React.useState<string[]>([]);
   const [dbBrandNames, setDbBrandNames] = React.useState<string[]>([]);
+  const [taxonomyLoading, setTaxonomyLoading] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
@@ -53,9 +45,9 @@ export default function AdminProductsPage() {
 
   // Form State
   const [title, setTitle] = React.useState("");
-  const [brandName, setBrandName] = React.useState("Apple");
+  const [brandName, setBrandName] = React.useState("");
   const [customBrandMode, setCustomBrandMode] = React.useState(false);
-  const [categoryName, setCategoryName] = React.useState("Smartphones");
+  const [categoryName, setCategoryName] = React.useState("");
   const [customCategoryMode, setCustomCategoryMode] = React.useState(false);
   const [sku, setSku] = React.useState("");
   const [priceAED, setPriceAED] = React.useState<string>("1999");
@@ -139,13 +131,23 @@ export default function AdminProductsPage() {
     }
   };
 
-  const openCreateModal = () => {
+  const refreshSupabaseTaxonomies = React.useCallback(async () => {
+    setTaxonomyLoading(true);
+    try {
+      const taxonomy = await getAdminCategoriesDataAction();
+      const cats = taxonomy.categories.map((c) => c.name);
+      const brands = taxonomy.brands.map((b) => b.name);
+      setDbCategoryNames(cats);
+      setDbBrandNames(brands);
+      return { cats, brands };
+    } finally {
+      setTaxonomyLoading(false);
+    }
+  }, []);
+
+  const openCreateModal = async () => {
     setEditingProduct(null);
     setTitle("");
-    setBrandName(dbBrandNames[0] || "Apple");
-    setCustomBrandMode(false);
-    setCategoryName(dbCategoryNames[0] || "Smartphones");
-    setCustomCategoryMode(false);
     setSku(`${BRAND.skuPrefix}-${Date.now().toString().slice(-6)}`);
     setPriceAED("1999");
     setSalePriceAED("");
@@ -159,24 +161,40 @@ export default function AdminProductsPage() {
     setUploadError(null);
     setModalError(null);
     setShowUrlInput(false);
+    setBrandName(dbBrandNames[0] || "");
+    setCustomBrandMode(dbBrandNames.length === 0);
+    setCategoryName(dbCategoryNames[0] || "");
+    setCustomCategoryMode(dbCategoryNames.length === 0);
     setIsModalOpen(true);
+
+    // Fetch freshest categories & brands directly from Supabase
+    try {
+      const { cats, brands } = await refreshSupabaseTaxonomies();
+      setBrandName((prev) => prev || brands[0] || "");
+      if (brands.length === 0) setCustomBrandMode(true);
+      setCategoryName((prev) => prev || cats[0] || "");
+      if (cats.length === 0) setCustomCategoryMode(true);
+    } catch {
+      // Keep cached Supabase lists if transient error
+    }
   };
 
-  const openEditModal = (product: DemoProduct) => {
+  const openEditModal = async (product: DemoProduct) => {
     setEditingProduct(product);
     setTitle(product.title);
-    setBrandName(
+    const initialBrand =
       product.brand_name && product.brand_name !== "Generic"
         ? product.brand_name
-        : dbBrandNames[0] || "Apple"
-    );
-    setCustomBrandMode(false);
-    setCategoryName(
+        : dbBrandNames[0] || "";
+    const initialCat =
       product.category_name && product.category_name !== "General"
         ? product.category_name
-        : dbCategoryNames[0] || "Smartphones"
-    );
-    setCustomCategoryMode(false);
+        : dbCategoryNames[0] || "";
+
+    setBrandName(initialBrand);
+    setCustomBrandMode(dbBrandNames.length === 0 && !initialBrand);
+    setCategoryName(initialCat);
+    setCustomCategoryMode(dbCategoryNames.length === 0 && !initialCat);
     setSku(product.sku);
     setPriceAED(String(product.base_price_fils / 100));
     setSalePriceAED(
@@ -193,6 +211,20 @@ export default function AdminProductsPage() {
     setModalError(null);
     setShowUrlInput(false);
     setIsModalOpen(true);
+
+    try {
+      const { cats, brands } = await refreshSupabaseTaxonomies();
+      if (!initialBrand) {
+        setBrandName(brands[0] || "");
+        setCustomBrandMode(brands.length === 0);
+      }
+      if (!initialCat) {
+        setCategoryName(cats[0] || "");
+        setCustomCategoryMode(cats.length === 0);
+      }
+    } catch {
+      // Keep existing values if refresh fails
+    }
   };
 
   const handleSaveProduct = async (e: React.FormEvent) => {
@@ -281,12 +313,7 @@ export default function AdminProductsPage() {
 
       const updated = await saveProductAction(productToSave);
       setProducts(updated);
-      if (categoryName.trim() && !dbCategoryNames.includes(categoryName.trim())) {
-        setDbCategoryNames((prev) => [...prev, categoryName.trim()]);
-      }
-      if (brandName.trim() && !dbBrandNames.includes(brandName.trim())) {
-        setDbBrandNames((prev) => [...prev, brandName.trim()]);
-      }
+      await refreshSupabaseTaxonomies().catch(() => {});
       setIsModalOpen(false);
       showToast(
         editingProduct
@@ -323,16 +350,20 @@ export default function AdminProductsPage() {
   };
 
   const brandOptions = React.useMemo(() => {
-    const set = new Set<string>([...dbBrandNames, ...PRESET_BRANDS]);
-    if (brandName && brandName !== "Generic") set.add(brandName);
+    const set = new Set<string>(dbBrandNames);
+    if (editingProduct?.brand_name && editingProduct.brand_name !== "Generic") {
+      set.add(editingProduct.brand_name);
+    }
     return Array.from(set);
-  }, [dbBrandNames, brandName]);
+  }, [dbBrandNames, editingProduct]);
 
   const categoryOptions = React.useMemo(() => {
-    const set = new Set<string>([...dbCategoryNames, ...PRESET_CATEGORIES]);
-    if (categoryName && categoryName !== "General") set.add(categoryName);
+    const set = new Set<string>(dbCategoryNames);
+    if (editingProduct?.category_name && editingProduct.category_name !== "General") {
+      set.add(editingProduct.category_name);
+    }
     return Array.from(set);
-  }, [dbCategoryNames, categoryName]);
+  }, [dbCategoryNames, editingProduct]);
 
   const filterCategoryOptions = React.useMemo(() => {
     const set = new Set<string>([...dbCategoryNames, ...products.map((p) => p.category_name)]);
@@ -618,34 +649,53 @@ export default function AdminProductsPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="font-semibold">Brand *</label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCustomBrandMode(!customBrandMode);
-                        if (!customBrandMode) setBrandName("");
-                        else setBrandName(brandOptions[0] || "Apple");
-                      }}
-                      className="text-[11px] text-cyan-400 hover:underline"
-                    >
-                      {customBrandMode ? "Choose existing" : "+ New brand"}
-                    </button>
+                    <label className="font-semibold flex items-center gap-1.5">
+                      <span>Brand (Supabase) *</span>
+                      {taxonomyLoading && <Loader2 className="w-3 h-3 animate-spin text-cyan-400" />}
+                    </label>
+                    {brandOptions.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomBrandMode(!customBrandMode);
+                          if (!customBrandMode) setBrandName("");
+                          else setBrandName(brandOptions[0] || "");
+                        }}
+                        className="text-[11px] text-cyan-400 hover:underline"
+                      >
+                        {customBrandMode ? "Select from DB" : "+ New brand"}
+                      </button>
+                    )}
                   </div>
-                  {customBrandMode ? (
-                    <input
-                      type="text"
-                      required
-                      placeholder="Enter new brand name"
-                      value={brandName}
-                      onChange={(e) => setBrandName(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
-                    />
+                  {customBrandMode || brandOptions.length === 0 ? (
+                    <div className="space-y-1">
+                      <input
+                        type="text"
+                        required
+                        placeholder="Enter brand name (saved to Supabase)"
+                        value={brandName}
+                        onChange={(e) => setBrandName(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
+                      />
+                      {brandOptions.length === 0 && (
+                        <p className="text-[10px] text-muted-foreground">
+                          No brands in Supabase yet. Type one here or manage in{" "}
+                          <Link href="/admin/categories" className="text-cyan-400 underline">
+                            Categories &amp; Brands
+                          </Link>.
+                        </p>
+                      )}
+                    </div>
                   ) : (
                     <select
+                      required
                       value={brandName}
                       onChange={(e) => setBrandName(e.target.value)}
                       className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
                     >
+                      <option value="" disabled>
+                        Select brand from Supabase...
+                      </option>
                       {brandOptions.map((b) => (
                         <option key={b} value={b}>
                           {b}
@@ -657,34 +707,53 @@ export default function AdminProductsPage() {
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="font-semibold">Category *</label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCustomCategoryMode(!customCategoryMode);
-                        if (!customCategoryMode) setCategoryName("");
-                        else setCategoryName(categoryOptions[0] || "Smartphones");
-                      }}
-                      className="text-[11px] text-cyan-400 hover:underline"
-                    >
-                      {customCategoryMode ? "Choose existing" : "+ New category"}
-                    </button>
+                    <label className="font-semibold flex items-center gap-1.5">
+                      <span>Category (Supabase) *</span>
+                      {taxonomyLoading && <Loader2 className="w-3 h-3 animate-spin text-cyan-400" />}
+                    </label>
+                    {categoryOptions.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomCategoryMode(!customCategoryMode);
+                          if (!customCategoryMode) setCategoryName("");
+                          else setCategoryName(categoryOptions[0] || "");
+                        }}
+                        className="text-[11px] text-cyan-400 hover:underline"
+                      >
+                        {customCategoryMode ? "Select from DB" : "+ New category"}
+                      </button>
+                    )}
                   </div>
-                  {customCategoryMode ? (
-                    <input
-                      type="text"
-                      required
-                      placeholder="Enter new category name"
-                      value={categoryName}
-                      onChange={(e) => setCategoryName(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
-                    />
+                  {customCategoryMode || categoryOptions.length === 0 ? (
+                    <div className="space-y-1">
+                      <input
+                        type="text"
+                        required
+                        placeholder="Enter category name (saved to Supabase)"
+                        value={categoryName}
+                        onChange={(e) => setCategoryName(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
+                      />
+                      {categoryOptions.length === 0 && (
+                        <p className="text-[10px] text-muted-foreground">
+                          No categories in Supabase yet. Type one here or manage in{" "}
+                          <Link href="/admin/categories" className="text-cyan-400 underline">
+                            Categories &amp; Brands
+                          </Link>.
+                        </p>
+                      )}
+                    </div>
                   ) : (
                     <select
+                      required
                       value={categoryName}
                       onChange={(e) => setCategoryName(e.target.value)}
                       className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
                     >
+                      <option value="" disabled>
+                        Select category from Supabase...
+                      </option>
                       {categoryOptions.map((c) => (
                         <option key={c} value={c}>
                           {c}
