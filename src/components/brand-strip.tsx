@@ -1,8 +1,17 @@
 import * as React from "react";
 import Link from "next/link";
-import { DEMO_BRANDS } from "@/lib/products-data";
+import type { LiveBrand } from "@/lib/services/products";
 
-export function BrandStrip() {
+interface BrandStripProps {
+  brands: LiveBrand[];
+}
+
+export function BrandStrip({ brands }: BrandStripProps) {
+  const visibleBrands = brands.filter((b) => b.id !== "unbranded");
+  if (visibleBrands.length === 0) {
+    return null;
+  }
+
   return (
     <section className="py-12 border-y border-border/40 bg-card/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -11,7 +20,7 @@ export function BrandStrip() {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-8 md:gap-14">
-          {DEMO_BRANDS.map((brand) => (
+          {visibleBrands.map((brand) => (
             <Link
               key={brand.id}
               href={`/catalogue?brand=${brand.slug}`}

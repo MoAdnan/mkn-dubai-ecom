@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getProducts } from "@/lib/services/products";
-import { DEMO_CATEGORIES, DEMO_BRANDS } from "@/lib/products-data";
+import {
+  getProducts,
+  getCategoriesWithCounts,
+  getBrandsWithCounts,
+} from "@/lib/services/products";
 import { CatalogueView } from "@/components/catalogue-view";
 import { BRAND } from "@/lib/config/brand";
 
@@ -12,12 +15,17 @@ export const metadata: Metadata = {
 };
 
 async function CatalogueContent() {
-  const products = await getProducts();
+  const [products, categories, brands] = await Promise.all([
+    getProducts(),
+    getCategoriesWithCounts(),
+    getBrandsWithCounts(),
+  ]);
+
   return (
     <CatalogueView
       initialProducts={products}
-      categories={DEMO_CATEGORIES}
-      brands={DEMO_BRANDS}
+      categories={categories}
+      brands={brands}
     />
   );
 }

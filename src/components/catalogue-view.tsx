@@ -23,8 +23,8 @@ import type { DemoProduct } from "@/lib/products-data";
 
 interface CatalogueViewProps {
   initialProducts: DemoProduct[];
-  categories: { id: string; name: string; slug: string }[];
-  brands: { id: string; name: string; slug: string }[];
+  categories: { id: string; name: string; slug: string; count?: number }[];
+  brands: { id: string; name: string; slug: string; count?: number }[];
 }
 
 export function CatalogueView({
@@ -34,6 +34,14 @@ export function CatalogueView({
 }: CatalogueViewProps) {
   const searchParams = useSearchParams();
   const { addItem } = useCart();
+
+  const defaultMaxPriceAED = React.useMemo(() => {
+    const highest = initialProducts.reduce((acc, p) => {
+      const aed = Math.ceil((p.sale_price_fils || p.base_price_fils) / 100);
+      return aed > acc ? aed : acc;
+    }, 15000);
+    return highest;
+  }, [initialProducts]);
 
   const urlCategory = searchParams.get("category") || "all";
   const urlBrand = searchParams.get("brand") || "all";
@@ -45,7 +53,7 @@ export function CatalogueView({
   const [searchQuery, setSearchQuery] = React.useState(urlQuery);
   const [dealsOnly, setDealsOnly] = React.useState(urlDeals);
   const [minPriceAED, setMinPriceAED] = React.useState<number>(0);
-  const [maxPriceAED, setMaxPriceAED] = React.useState<number>(15000);
+  const [maxPriceAED, setMaxPriceAED] = React.useState<number>(defaultMaxPriceAED);
   const [minRating, setMinRating] = React.useState<number>(0);
   const [inStockOnly, setInStockOnly] = React.useState(false);
   const [sortBy, setSortBy] = React.useState<string>("featured");
@@ -55,11 +63,19 @@ export function CatalogueView({
 
   // Synchronize state when URL params change
   React.useEffect(() => {
-    if (searchParams.get("category")) setSelectedCategory(searchParams.get("category")!);
-    if (searchParams.get("brand")) setSelectedBrand(searchParams.get("brand")!);
-    if (searchParams.get("q")) setSearchQuery(searchParams.get("q")!);
-    if (searchParams.get("deals")) setDealsOnly(searchParams.get("deals") === "true");
+    setSelectedCategory(searchParams.get("category") || "all");
+    setSelectedBrand(searchParams.get("brand") || "all");
+    setSearchQuery(searchParams.get("q") || "");
+    setDealsOnly(searchParams.get("deals") === "true");
   }, [searchParams]);
+
+  const activeCategoryName = React.useMemo(() => {
+    if (selectedCategory === "all") return null;
+    const match = categories.find(
+      (c) => c.slug.toLowerCase() === selectedCategory.toLowerCase()
+    );
+    return match ? match.name : selectedCategory;
+  }, [categories, selectedCategory]);
 
   // Filtering & Sorting
   const filteredProducts = React.useMemo(() => {
@@ -157,7 +173,7 @@ export function CatalogueView({
     setSearchQuery("");
     setDealsOnly(false);
     setMinPriceAED(0);
-    setMaxPriceAED(15000);
+    setMaxPriceAED(defaultMaxPriceAED);
     setMinRating(0);
     setInStockOnly(false);
   };
@@ -170,7 +186,7 @@ export function CatalogueView({
     minRating > 0 ||
     inStockOnly ||
     minPriceAED > 0 ||
-    maxPriceAED < 15000;
+    maxPriceAED < defaultMaxPriceAED;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -183,7 +199,7 @@ export function CatalogueView({
           {selectedCategory !== "all" && (
             <>
               <span>/</span>
-              <span className="text-cyan-400 capitalize">{selectedCategory}</span>
+              <span className="text-cyan-400">{activeCategoryName}</span>
             </>
           )}
         </nav>
@@ -191,10 +207,11 @@ export function CatalogueView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="font-heading text-2xl sm:text-3xl font-black text-foreground">
-              Electronics Catalogue
+              {activeCategoryName || "Electronics Catalogue"}
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Showing {filteredProducts.length} premium devices with official UAE warranty
+              Showing {filteredProducts.length}{" "}
+              {filteredProducts.length === 1 ? "product" : "products"} with official UAE warranty
             </p>
           </div>
 
@@ -285,6 +302,76 @@ export function CatalogueView({
         </div>
       )}
 
+      {/* Mobile Filters Sheet */}
+      {mobileFiltersOpen && (
+        <div className="lg:hidden mb-6 rounded-2xl bg-card border border-border/80 p-4 space-y-4">
+          <div className="flex items-center justify-between border-b border-border/40 pb-2">
+            <span className="font-heading font-bold text-xs uppercase tracking-wider text-foreground">
+              Filter by Category & Brand
+            </span>
+            <button
+              onClick={() => setMobileFiltersOpen(false)}
+              className="p-1 text-muted-foreground hover:text-foreground"
+              aria-label="Close filters"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => setSelectedCategory("all")}
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium ${
+                selectedCategory === "all"
+                  ? "bg-cyan-500 text-black font-semibold"
+                  : "bg-muted/50 text-muted-foreground"
+              }`}
+            >
+              All ({initialProducts.length})
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.slug)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium ${
+                  selectedCategory === cat.slug
+                    ? "bg-cyan-500 text-black font-semibold"
+                    : "bg-muted/50 text-muted-foreground"
+                }`}
+              >
+                {cat.name} ({cat.count ?? 0})
+              </button>
+            ))}
+          </div>
+          {brands.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border/40">
+              <button
+                onClick={() => setSelectedBrand("all")}
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium ${
+                  selectedBrand === "all"
+                    ? "bg-violet-500 text-white font-semibold"
+                    : "bg-muted/50 text-muted-foreground"
+                }`}
+              >
+                All Brands
+              </button>
+              {brands.map((b) => (
+                <button
+                  key={b.id}
+                  onClick={() => setSelectedBrand(b.slug)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium ${
+                    selectedBrand === b.slug
+                      ? "bg-violet-500 text-white font-semibold"
+                      : "bg-muted/50 text-muted-foreground"
+                  }`}
+                >
+                  {b.name} ({b.count ?? 0})
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Main Layout: Sidebar Filters + Products Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Desktop Sidebar Filters */}
@@ -315,25 +402,31 @@ export function CatalogueView({
               <div className="space-y-1">
                 <button
                   onClick={() => setSelectedCategory("all")}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  className={`w-full flex items-center justify-between text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     selectedCategory === "all"
                       ? "bg-cyan-500/15 text-cyan-400 font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                   }`}
                 >
-                  All Categories
+                  <span>All Categories</span>
+                  <span className="text-[10px] font-mono opacity-80">
+                    {initialProducts.length}
+                  </span>
                 </button>
                 {categories.map((cat) => (
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.slug)}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    className={`w-full flex items-center justify-between text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       selectedCategory === cat.slug
                         ? "bg-cyan-500/15 text-cyan-400 font-semibold"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                     }`}
                   >
-                    {cat.name}
+                    <span className="truncate pr-2">{cat.name}</span>
+                    <span className="text-[10px] font-mono opacity-80">
+                      {cat.count ?? 0}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -347,25 +440,31 @@ export function CatalogueView({
               <div className="space-y-1">
                 <button
                   onClick={() => setSelectedBrand("all")}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  className={`w-full flex items-center justify-between text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     selectedBrand === "all"
                       ? "bg-cyan-500/15 text-cyan-400 font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                   }`}
                 >
-                  All Brands
+                  <span>All Brands</span>
+                  <span className="text-[10px] font-mono opacity-80">
+                    {initialProducts.length}
+                  </span>
                 </button>
                 {brands.map((b) => (
                   <button
                     key={b.id}
                     onClick={() => setSelectedBrand(b.slug)}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    className={`w-full flex items-center justify-between text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       selectedBrand === b.slug
                         ? "bg-cyan-500/15 text-cyan-400 font-semibold"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                     }`}
                   >
-                    {b.name}
+                    <span className="truncate pr-2">{b.name}</span>
+                    <span className="text-[10px] font-mono opacity-80">
+                      {b.count ?? 0}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -391,7 +490,7 @@ export function CatalogueView({
                   <input
                     type="number"
                     value={maxPriceAED}
-                    onChange={(e) => setMaxPriceAED(Number(e.target.value) || 15000)}
+                    onChange={(e) => setMaxPriceAED(Number(e.target.value) || defaultMaxPriceAED)}
                     className="w-full p-2 bg-muted/40 border border-border/80 rounded-lg text-xs"
                   />
                 </div>

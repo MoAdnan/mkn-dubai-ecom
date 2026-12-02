@@ -5,11 +5,22 @@ import { DealsStrip } from "@/components/deals-strip";
 import { TrendingProducts } from "@/components/trending-products";
 import { BrandStrip } from "@/components/brand-strip";
 import { NewsletterSection } from "@/components/newsletter-section";
-import { getFeaturedProducts, getDealProducts, getProducts } from "@/lib/services/products";
+import {
+  getFeaturedProducts,
+  getDealProducts,
+  getProducts,
+  getCategoriesWithCounts,
+  getBrandsWithCounts,
+} from "@/lib/services/products";
 
 async function HeroData() {
   const products = await getProducts();
   return <HeroSection products={products} />;
+}
+
+async function CategoriesData() {
+  const categories = await getCategoriesWithCounts();
+  return <CategoryGrid categories={categories} />;
 }
 
 async function DealsData() {
@@ -22,6 +33,11 @@ async function TrendingData() {
   return <TrendingProducts products={featuredProducts} />;
 }
 
+async function BrandsData() {
+  const brands = await getBrandsWithCounts();
+  return <BrandStrip brands={brands} />;
+}
+
 export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen">
@@ -30,8 +46,16 @@ export default function HomePage() {
         <HeroData />
       </Suspense>
 
-      {/* 2. Categories Grid */}
-      <CategoryGrid />
+      {/* 2. Categories Grid with Live Product Counts */}
+      <Suspense
+        fallback={
+          <div className="py-12 max-w-7xl mx-auto px-4 text-center text-muted-foreground animate-pulse">
+            Loading categories...
+          </div>
+        }
+      >
+        <CategoriesData />
+      </Suspense>
 
       {/* 3. Limited-Time Dubai Deals Strip with Live Countdown */}
       <Suspense
@@ -56,7 +80,9 @@ export default function HomePage() {
       </Suspense>
 
       {/* 5. Official Brand Partners */}
-      <BrandStrip />
+      <Suspense fallback={null}>
+        <BrandsData />
+      </Suspense>
 
       {/* 6. VIP Tech Club & AED 100 Voucher */}
       <NewsletterSection />

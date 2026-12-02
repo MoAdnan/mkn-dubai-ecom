@@ -19,6 +19,9 @@ import {
   Smartphone,
   Headphones,
   Watch,
+  Gamepad2,
+  Tv,
+  Layers,
   SlidersHorizontal,
 } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
@@ -27,16 +30,19 @@ import { CartDrawer } from "@/components/cart-drawer";
 import { BrandLogo } from "@/components/brand-logo";
 import { BRAND } from "@/lib/config/brand";
 import { getCurrentUserAction } from "@/app/actions/auth";
+import { getStorefrontNavCategoriesAction } from "@/app/actions/admin-categories";
 import type { AuthUser } from "@/lib/services/auth-service";
 
-const CATEGORIES = [
-  { name: "All Catalogue", href: "/catalogue", icon: SlidersHorizontal },
-  { name: "Smartphones", href: "/catalogue?category=smartphones", icon: Smartphone },
-  { name: "Laptops & Computing", href: "/catalogue?category=laptops", icon: Laptop },
-  { name: "Audio & Hi-Fi", href: "/catalogue?category=audio", icon: Headphones },
-  { name: "Wearables", href: "/catalogue?category=wearables", icon: Watch },
-  { name: "Dubai Deals", href: "/catalogue?deals=true", icon: Percent, highlight: true },
-];
+function getCategoryIcon(slug: string) {
+  const s = slug.toLowerCase();
+  if (s.includes("phone")) return Smartphone;
+  if (s.includes("laptop") || s.includes("comput")) return Laptop;
+  if (s.includes("audio") || s.includes("headphone")) return Headphones;
+  if (s.includes("wear") || s.includes("watch")) return Watch;
+  if (s.includes("gam") || s.includes("console")) return Gamepad2;
+  if (s.includes("tv") || s.includes("living") || s.includes("home")) return Tv;
+  return Layers;
+}
 
 export function Navbar() {
   const router = useRouter();
@@ -46,10 +52,37 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = React.useState(false);
   const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
   const [wishlistCount, setWishlistCount] = React.useState(0);
+  const [liveCategories, setLiveCategories] = React.useState<
+    { id: string; name: string; slug: string; count: number }[]
+  >([]);
 
   React.useEffect(() => {
     getCurrentUserAction().then(setCurrentUser).catch(() => {});
+    getStorefrontNavCategoriesAction().then(setLiveCategories).catch(() => {});
   }, []);
+
+  const navCategories = React.useMemo(() => {
+    return [
+      {
+        name: "All Catalogue",
+        href: "/catalogue",
+        icon: SlidersHorizontal,
+        highlight: false,
+      },
+      ...liveCategories.map((cat) => ({
+        name: cat.name,
+        href: `/catalogue?category=${cat.slug}`,
+        icon: getCategoryIcon(cat.slug),
+        highlight: false,
+      })),
+      {
+        name: "Dubai Deals",
+        href: "/catalogue?deals=true",
+        icon: Percent,
+        highlight: true,
+      },
+    ];
+  }, [liveCategories]);
 
   React.useEffect(() => {
     const updateWishlistCount = () => {
@@ -219,13 +252,13 @@ export function Navbar() {
 
           {/* Category Navigation Bar (Desktop) */}
           <nav className="hidden lg:flex items-center gap-1 py-2.5 border-t border-border/40 text-sm overflow-x-auto">
-            {CATEGORIES.map((cat) => {
+            {navCategories.map((cat) => {
               const Icon = cat.icon;
               return (
                 <Link
                   key={cat.name}
                   href={cat.href}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
                     cat.highlight
                       ? "text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/10 font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-accent/40"
@@ -254,7 +287,7 @@ export function Navbar() {
             </form>
 
             <div className="space-y-1">
-              {CATEGORIES.map((cat) => {
+              {navCategories.map((cat) => {
                 const Icon = cat.icon;
                 return (
                   <Link

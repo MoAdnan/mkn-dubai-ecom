@@ -201,14 +201,19 @@ export async function saveProductAction(product: DemoProduct): Promise<DemoProdu
     throw new Error(`SKU "${cleanSku}" is already assigned to another product.`);
   }
 
+  const cleanCategoryName = (product.category_name || "").trim();
+  if (!cleanCategoryName || cleanCategoryName.toLowerCase() === "general") {
+    throw new Error("Please select or create a category for this product.");
+  }
+
   const [categoryId, brandId] = await Promise.all([
     ensureTaxonomyId(
       supabase,
       "categories",
-      product.category_name || "General",
+      cleanCategoryName,
       CATEGORY_SLUG_MAP
     ),
-    ensureTaxonomyId(supabase, "brands", product.brand_name || "Generic"),
+    ensureTaxonomyId(supabase, "brands", (product.brand_name || "").trim() || "Generic"),
   ]);
 
   const desiredSlug = existingRow ? product.slug || cleanTitle : cleanTitle;
@@ -311,6 +316,7 @@ export async function saveProductAction(product: DemoProduct): Promise<DemoProdu
   }
 
   revalidatePath("/admin/products");
+  revalidatePath("/admin/categories");
   revalidatePath("/admin");
   revalidatePath("/catalogue");
   revalidatePath("/");
@@ -352,6 +358,7 @@ export async function deleteProductAction(id: string): Promise<DemoProduct[]> {
   }
 
   revalidatePath("/admin/products");
+  revalidatePath("/admin/categories");
   revalidatePath("/admin");
   revalidatePath("/catalogue");
   revalidatePath("/");

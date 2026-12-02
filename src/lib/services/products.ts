@@ -118,6 +118,166 @@ export async function getProducts(params: GetProductsParams = {}): Promise<DemoP
   }
 }
 
+export interface LiveCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  image_url: string | null;
+  display_order: number;
+  is_featured: boolean;
+  count: number;
+}
+
+export interface LiveBrand {
+  id: string;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  is_featured: boolean;
+  count: number;
+}
+
+export async function getCategoriesWithCounts(): Promise<LiveCategory[]> {
+  try {
+    const supabase = createClient();
+    const [{ data: categoriesData, error: catErr }, { data: productsData, error: prodErr }] =
+      await Promise.all([
+        (supabase.from("categories") as any)
+          .select("id, name, slug, description, image_url, display_order, is_featured")
+          .order("display_order", { ascending: true })
+          .order("name", { ascending: true }),
+        (supabase.from("products") as any)
+          .select("id, category_id, product_images(image_url, is_primary, display_order)")
+          .eq("is_published", true),
+      ]);
+
+    if (catErr) {
+      console.warn("Supabase categories query error:", catErr.message);
+    }
+    if (prodErr) {
+      console.warn("Supabase category product counts query error:", prodErr.message);
+    }
+
+    const countsByCategoryId = new Map<string, number>();
+    const firstImageByCategoryId = new Map<string, string>();
+    let uncategorizedCount = 0;
+    let uncategorizedFirstImage: string | null = null;
+
+    for (const prod of productsData || []) {
+      const sortedImgs = [...(prod.product_images || [])]
+        .filter((img: any) => img.image_url && String(img.image_url).trim().length > 0)
+        .sort((a: any, b: any) => (a.is_primary ? -1 : b.is_primary ? 1 : 0));
+      const thumb = sortedImgs[0]?.image_url ? String(sortedImgs[0].image_url).trim() : null;
+
+      if (prod.category_id) {
+        countsByCategoryId.set(
+          prod.category_id,
+          (countsByCategoryId.get(prod.category_id) || 0) + 1
+        );
+        if (thumb && !firstImageByCategoryId.has(prod.category_id)) {
+          firstImageByCategoryId.set(prod.category_id, thumb);
+        }
+      } else {
+        uncategorizedCount += 1;
+        if (thumb && !uncategorizedFirstImage) {
+          uncategorizedFirstImage = thumb;
+        }
+      }
+    }
+
+    const result: LiveCategory[] = (categoriesData || []).map((cat: any) => ({
+      id: cat.id,
+      name: cat.name,
+      slug: cat.slug,
+      description: cat.description || null,
+      image_url:
+        cat.image_url?.trim() ||
+        firstImageByCategoryId.get(cat.id) ||
+        DEFAULT_PRODUCT_IMAGE,
+      display_order: Number(cat.display_order) || 0,
+      is_featured: Boolean(cat.is_featured),
+      count: countsByCategoryId.get(cat.id) || 0,
+    }));
+
+    if (uncategorizedCount > 0) {
+      result.push({
+        id: "uncategorized",
+        name: "General",
+        slug: "general",
+        description: "Uncategorized products",
+        image_url: uncategorizedFirstImage || DEFAULT_PRODUCT_IMAGE,
+        display_order: 9999,
+        is_featured: false,
+        count: uncategorizedCount,
+      });
+    }
+
+    return result;
+  } catch (err) {
+    console.error("getCategoriesWithCounts error:", err);
+    return [];
+  }
+}
+
+export async function getBrandsWithCounts(): Promise<LiveBrand[]> {
+  try {
+    const supabase = createClient();
+    const [{ data: brandsData, error: brandErr }, { data: productsData, error: prodErr }] =
+      await Promise.all([
+        (supabase.from("brands") as any)
+          .select("id, name, slug, logo_url, is_featured")
+          .order("name", { ascending: true }),
+        (supabase.from("products") as any)
+          .select("id, brand_id")
+          .eq("is_published", true),
+      ]);
+
+    if (brandErr) {
+      console.warn("Supabase brands query error:", brandErr.message);
+    }
+    if (prodErr) {
+      console.warn("Supabase brand product counts query error:", prodErr.message);
+    }
+
+    const countsByBrandId = new Map<string, number>();
+    let unbrandedCount = 0;
+
+    for (const prod of productsData || []) {
+      if (prod.brand_id) {
+        countsByBrandId.set(prod.brand_id, (countsByBrandId.get(prod.brand_id) || 0) + 1);
+      } else {
+        unbrandedCount += 1;
+      }
+    }
+
+    const result: LiveBrand[] = (brandsData || []).map((b: any) => ({
+      id: b.id,
+      name: b.name,
+      slug: b.slug,
+      logo_url: b.logo_url || null,
+      is_featured: Boolean(b.is_featured),
+      count: countsByBrandId.get(b.id) || 0,
+    }));
+
+    if (unbrandedCount > 0) {
+      result.push({
+        id: "unbranded",
+        name: "Generic",
+        slug: "generic",
+        logo_url: null,
+        is_featured: false,
+        count: unbrandedCount,
+      });
+    }
+
+    return result;
+  } catch (err) {
+    console.error("getBrandsWithCounts error:", err);
+    return [];
+  }
+}
+
 export async function getProductBySlug(slug: string): Promise<DemoProduct | null> {
   const all = await getProducts();
   const found = all.find((p) => p.slug === slug);

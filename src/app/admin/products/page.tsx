@@ -24,8 +24,9 @@ import {
   deleteProductAction,
   uploadProductImageAction,
 } from "@/app/actions/admin-products";
+import { getAdminCategoriesDataAction } from "@/app/actions/admin-categories";
 
-const PRESET_BRANDS = ["Apple", "Samsung", "Sony", "ASUS ROG", "Bose", "LG", "DJI", "Generic"];
+const PRESET_BRANDS = ["Apple", "Samsung", "Sony", "ASUS ROG", "Bose", "LG", "DJI"];
 const PRESET_CATEGORIES = [
   "Smartphones",
   "Laptops & Computing",
@@ -33,15 +34,17 @@ const PRESET_CATEGORIES = [
   "Wearables",
   "Gaming & Consoles",
   "Smart Living & TVs",
-  "General",
 ];
 
 export default function AdminProductsPage() {
   const [products, setProducts] = React.useState<DemoProduct[]>([]);
+  const [dbCategoryNames, setDbCategoryNames] = React.useState<string[]>([]);
+  const [dbBrandNames, setDbBrandNames] = React.useState<string[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState("");
+  const [categoryFilter, setCategoryFilter] = React.useState("all");
   const [editingProduct, setEditingProduct] = React.useState<DemoProduct | null>(null);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [notification, setNotification] = React.useState<string | null>(null);
@@ -51,7 +54,9 @@ export default function AdminProductsPage() {
   // Form State
   const [title, setTitle] = React.useState("");
   const [brandName, setBrandName] = React.useState("Apple");
+  const [customBrandMode, setCustomBrandMode] = React.useState(false);
   const [categoryName, setCategoryName] = React.useState("Smartphones");
+  const [customCategoryMode, setCustomCategoryMode] = React.useState(false);
   const [sku, setSku] = React.useState("");
   const [priceAED, setPriceAED] = React.useState<string>("1999");
   const [salePriceAED, setSalePriceAED] = React.useState<string>("");
@@ -71,8 +76,13 @@ export default function AdminProductsPage() {
     setLoading(true);
     setPageError(null);
     try {
-      const data = await getAdminProductsAction();
+      const [data, taxonomy] = await Promise.all([
+        getAdminProductsAction(),
+        getAdminCategoriesDataAction(),
+      ]);
       setProducts(data);
+      setDbCategoryNames(taxonomy.categories.map((c) => c.name));
+      setDbBrandNames(taxonomy.brands.map((b) => b.name));
     } catch (err: any) {
       setPageError(err?.message || "Failed to load products from Supabase.");
     } finally {
@@ -89,13 +99,17 @@ export default function AdminProductsPage() {
     setTimeout(() => setNotification(null), 3500);
   };
 
-  const filtered = products.filter(
-    (p) =>
+  const filtered = products.filter((p) => {
+    const matchesSearch =
       p.title.toLowerCase().includes(search.toLowerCase()) ||
       p.sku.toLowerCase().includes(search.toLowerCase()) ||
       p.brand_name.toLowerCase().includes(search.toLowerCase()) ||
-      p.category_name.toLowerCase().includes(search.toLowerCase())
-  );
+      p.category_name.toLowerCase().includes(search.toLowerCase());
+    const matchesCategory =
+      categoryFilter === "all" ||
+      p.category_name.toLowerCase() === categoryFilter.toLowerCase();
+    return matchesSearch && matchesCategory;
+  });
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -128,8 +142,10 @@ export default function AdminProductsPage() {
   const openCreateModal = () => {
     setEditingProduct(null);
     setTitle("");
-    setBrandName("Apple");
-    setCategoryName("Smartphones");
+    setBrandName(dbBrandNames[0] || "Apple");
+    setCustomBrandMode(false);
+    setCategoryName(dbCategoryNames[0] || "Smartphones");
+    setCustomCategoryMode(false);
     setSku(`${BRAND.skuPrefix}-${Date.now().toString().slice(-6)}`);
     setPriceAED("1999");
     setSalePriceAED("");
@@ -149,8 +165,18 @@ export default function AdminProductsPage() {
   const openEditModal = (product: DemoProduct) => {
     setEditingProduct(product);
     setTitle(product.title);
-    setBrandName(product.brand_name || "Generic");
-    setCategoryName(product.category_name || "General");
+    setBrandName(
+      product.brand_name && product.brand_name !== "Generic"
+        ? product.brand_name
+        : dbBrandNames[0] || "Apple"
+    );
+    setCustomBrandMode(false);
+    setCategoryName(
+      product.category_name && product.category_name !== "General"
+        ? product.category_name
+        : dbCategoryNames[0] || "Smartphones"
+    );
+    setCustomCategoryMode(false);
     setSku(product.sku);
     setPriceAED(String(product.base_price_fils / 100));
     setSalePriceAED(
@@ -255,6 +281,12 @@ export default function AdminProductsPage() {
 
       const updated = await saveProductAction(productToSave);
       setProducts(updated);
+      if (categoryName.trim() && !dbCategoryNames.includes(categoryName.trim())) {
+        setDbCategoryNames((prev) => [...prev, categoryName.trim()]);
+      }
+      if (brandName.trim() && !dbBrandNames.includes(brandName.trim())) {
+        setDbBrandNames((prev) => [...prev, brandName.trim()]);
+      }
       setIsModalOpen(false);
       showToast(
         editingProduct
@@ -291,16 +323,21 @@ export default function AdminProductsPage() {
   };
 
   const brandOptions = React.useMemo(() => {
-    return PRESET_BRANDS.includes(brandName)
-      ? PRESET_BRANDS
-      : [brandName, ...PRESET_BRANDS];
-  }, [brandName]);
+    const set = new Set<string>([...dbBrandNames, ...PRESET_BRANDS]);
+    if (brandName && brandName !== "Generic") set.add(brandName);
+    return Array.from(set);
+  }, [dbBrandNames, brandName]);
 
   const categoryOptions = React.useMemo(() => {
-    return PRESET_CATEGORIES.includes(categoryName)
-      ? PRESET_CATEGORIES
-      : [categoryName, ...PRESET_CATEGORIES];
-  }, [categoryName]);
+    const set = new Set<string>([...dbCategoryNames, ...PRESET_CATEGORIES]);
+    if (categoryName && categoryName !== "General") set.add(categoryName);
+    return Array.from(set);
+  }, [dbCategoryNames, categoryName]);
+
+  const filterCategoryOptions = React.useMemo(() => {
+    const set = new Set<string>([...dbCategoryNames, ...products.map((p) => p.category_name)]);
+    return Array.from(set).filter(Boolean);
+  }, [dbCategoryNames, products]);
 
   const exportCSV = () => {
     const headers = "ID,Title,SKU,Brand,Category,Price_AED,Stock\n";
@@ -385,7 +422,7 @@ export default function AdminProductsPage() {
       )}
 
       {/* Filter / Search Bar */}
-      <div className="flex items-center gap-4 bg-card border border-border/80 p-3 rounded-2xl">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-card border border-border/80 p-3 rounded-2xl">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
@@ -396,6 +433,23 @@ export default function AdminProductsPage() {
             className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-muted/40 border border-border/70 text-xs focus:outline-none focus:border-cyan-500"
           />
         </div>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          className="px-3 py-1.5 rounded-xl bg-muted/40 border border-border/70 text-xs focus:outline-none focus:border-cyan-500"
+        >
+          <option value="all">All Categories ({products.length})</option>
+          {filterCategoryOptions.map((c) => {
+            const cnt = products.filter(
+              (p) => p.category_name.toLowerCase() === c.toLowerCase()
+            ).length;
+            return (
+              <option key={c} value={c}>
+                {c} ({cnt})
+              </option>
+            );
+          })}
+        </select>
       </div>
 
       {/* Products Table */}
@@ -563,33 +617,81 @@ export default function AdminProductsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-semibold block mb-1">Brand *</label>
-                  <select
-                    value={brandName}
-                    onChange={(e) => setBrandName(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
-                  >
-                    {brandOptions.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-semibold">Brand *</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomBrandMode(!customBrandMode);
+                        if (!customBrandMode) setBrandName("");
+                        else setBrandName(brandOptions[0] || "Apple");
+                      }}
+                      className="text-[11px] text-cyan-400 hover:underline"
+                    >
+                      {customBrandMode ? "Choose existing" : "+ New brand"}
+                    </button>
+                  </div>
+                  {customBrandMode ? (
+                    <input
+                      type="text"
+                      required
+                      placeholder="Enter new brand name"
+                      value={brandName}
+                      onChange={(e) => setBrandName(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
+                    />
+                  ) : (
+                    <select
+                      value={brandName}
+                      onChange={(e) => setBrandName(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
+                    >
+                      {brandOptions.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
 
                 <div>
-                  <label className="font-semibold block mb-1">Category *</label>
-                  <select
-                    value={categoryName}
-                    onChange={(e) => setCategoryName(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
-                  >
-                    {categoryOptions.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-semibold">Category *</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomCategoryMode(!customCategoryMode);
+                        if (!customCategoryMode) setCategoryName("");
+                        else setCategoryName(categoryOptions[0] || "Smartphones");
+                      }}
+                      className="text-[11px] text-cyan-400 hover:underline"
+                    >
+                      {customCategoryMode ? "Choose existing" : "+ New category"}
+                    </button>
+                  </div>
+                  {customCategoryMode ? (
+                    <input
+                      type="text"
+                      required
+                      placeholder="Enter new category name"
+                      value={categoryName}
+                      onChange={(e) => setCategoryName(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
+                    />
+                  ) : (
+                    <select
+                      value={categoryName}
+                      onChange={(e) => setCategoryName(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
+                    >
+                      {categoryOptions.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               </div>
 
