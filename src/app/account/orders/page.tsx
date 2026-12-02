@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { getCurrentUserAction } from "@/app/actions/auth";
 import { getCustomerOrdersAction } from "@/app/actions/orders";
 import { CustomerOrdersClient } from "./orders-client";
 import { Loader2 } from "lucide-react";
@@ -8,8 +9,17 @@ export const metadata = {
 };
 
 async function OrdersLoader() {
-  const initialOrders = await getCustomerOrdersAction();
-  return <CustomerOrdersClient initialOrders={initialOrders} />;
+  const [user, initialOrders] = await Promise.all([
+    getCurrentUserAction(),
+    getCustomerOrdersAction(),
+  ]);
+  return (
+    <CustomerOrdersClient
+      initialOrders={initialOrders}
+      isAuthenticated={Boolean(user)}
+      userEmail={user?.email}
+    />
+  );
 }
 
 export default function CustomerOrdersPage() {

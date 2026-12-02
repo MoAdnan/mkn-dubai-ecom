@@ -19,6 +19,9 @@ import {
   MapPin,
   CreditCard,
   ShieldCheck,
+  Lock,
+  LogIn,
+  UserPlus,
 } from "lucide-react";
 import { formatAED } from "@/lib/utils";
 import { formatPaymentMethodLabel } from "@/lib/config/version";
@@ -28,9 +31,15 @@ import type { StoredOrder } from "@/lib/services/persistent-store";
 
 interface CustomerOrdersClientProps {
   initialOrders: StoredOrder[];
+  isAuthenticated?: boolean;
+  userEmail?: string;
 }
 
-export function CustomerOrdersClient({ initialOrders }: CustomerOrdersClientProps) {
+export function CustomerOrdersClient({
+  initialOrders,
+  isAuthenticated = false,
+  userEmail,
+}: CustomerOrdersClientProps) {
   const [orders, setOrders] = React.useState<StoredOrder[]>(initialOrders);
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
@@ -122,6 +131,42 @@ export function CustomerOrdersClient({ initialOrders }: CustomerOrdersClientProp
     return matchesSearch && matchesStatus;
   });
 
+  if (!isAuthenticated) {
+    return (
+      <main className="max-w-xl mx-auto px-4 sm:px-6 py-16">
+        <div className="rounded-3xl border border-border/80 bg-card p-8 text-center space-y-5 shadow-2xl">
+          <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mx-auto">
+            <Lock className="w-7 h-7" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="font-heading text-2xl font-black text-foreground">
+              Sign In to View Your Orders
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Your personal orders, shipment tracking, and FTA tax invoices are linked securely to your MKN profile.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <Link
+              href="/account/login?redirect=/account/orders"
+              className="py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white font-bold text-xs flex items-center justify-center gap-2"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Sign In</span>
+            </Link>
+            <Link
+              href="/account/register?redirect=/account/orders"
+              className="py-3 px-4 rounded-xl border border-border/80 bg-card hover:bg-muted text-foreground font-bold text-xs flex items-center justify-center gap-2"
+            >
+              <UserPlus className="w-4 h-4 text-cyan-400" />
+              <span>Create Profile</span>
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {/* Header */}
@@ -138,7 +183,7 @@ export function CustomerOrdersClient({ initialOrders }: CustomerOrdersClientProp
             My Orders & Delivery Tracking
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            Real-time fulfillment tracking, buy-again shortcuts, and official FTA VAT invoices
+            Orders synced live from your profile{userEmail ? ` (${userEmail})` : ""}
           </p>
         </div>
       </div>

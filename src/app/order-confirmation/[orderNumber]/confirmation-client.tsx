@@ -38,58 +38,78 @@ export function OrderConfirmationClient({
     } catch {}
   }, []);
 
-  const displayOrderNumber = order?.orderNumber || orderNumber;
-  const invoiceNumber = order?.invoiceNumber || `INV-${orderNumber.replace("MKN-", "")}`;
-  const totalFils = order?.totalFils || 469900;
-  const paymentMethod = order?.paymentMethod || "cod";
-  const paymentStatus = order?.paymentStatus || "pending";
+  if (!order) {
+    return (
+      <div className="rounded-3xl border border-border/80 bg-card p-8 sm:p-12 text-center space-y-5 shadow-2xl">
+        <div className="w-16 h-16 rounded-2xl bg-muted/40 border border-border/70 text-muted-foreground mx-auto flex items-center justify-center">
+          <Package className="w-8 h-8" />
+        </div>
+        <div className="space-y-2">
+          <h1 className="font-heading text-2xl font-black text-foreground">
+            Order Details Unavailable
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
+            Order <span className="font-mono text-foreground">{orderNumber}</span> could not be loaded or requires signing in with the customer profile that placed it.
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Link
+            href="/account/orders"
+            className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-xs"
+          >
+            View My Orders
+          </Link>
+          <Link
+            href="/catalogue"
+            className="px-6 py-3 rounded-xl border border-border/80 hover:bg-muted font-semibold text-xs"
+          >
+            Continue Shopping
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const displayOrderNumber = order.orderNumber;
+  const invoiceNumber = order.invoiceNumber;
+  const totalFils = order.totalFils;
+  const paymentMethod = order.paymentMethod;
+  const paymentStatus = order.paymentStatus;
 
   const handleDownloadInvoice = () => {
     const customer = {
-      name: order?.customer || "Valued Customer",
-      email: order?.email || "customer@example.ae",
-      phone: order?.phone || "+971 50 123 4567",
-      address: order?.address || "Dubai, United Arab Emirates",
-      emirate: order?.emirate || "Dubai",
-      trn: order?.customerTRN,
+      name: order.customer,
+      email: order.email,
+      phone: order.phone,
+      address: order.address,
+      emirate: order.emirate,
+      trn: order.customerTRN,
     };
 
-    const lines = order?.items && order.items.length > 0
-      ? order.items.map((it) => {
-          const itemVat = Math.round(it.priceFils - it.priceFils / 1.05);
-          return {
-            title: it.title,
-            sku: it.sku || "MKN-SKU",
-            quantity: it.quantity,
-            unitPriceFils: it.priceFils,
-            taxableFils: it.priceFils - itemVat,
-            vatFils: itemVat,
-            totalFils: it.priceFils * it.quantity,
-          };
-        })
-      : [
-          {
-            title: "Flagship Electronics Device",
-            sku: "MKN-ECOM-001",
-            quantity: 1,
-            unitPriceFils: totalFils,
-            taxableFils: Math.round(totalFils / 1.05),
-            vatFils: Math.round(totalFils - totalFils / 1.05),
-            totalFils: totalFils,
-          },
-        ];
+    const lines = order.items.map((it) => {
+      const itemVat = Math.round(it.priceFils - it.priceFils / 1.05);
+      return {
+        title: it.title,
+        sku: it.sku || "MKN-SKU",
+        quantity: it.quantity,
+        unitPriceFils: it.priceFils,
+        taxableFils: it.priceFils - itemVat,
+        vatFils: itemVat,
+        totalFils: it.priceFils * it.quantity,
+      };
+    });
 
-    const subtotalFils = order?.subtotalFils || Math.round(totalFils / 1.05);
-    const vatFils = order?.vatFils || Math.round(totalFils - totalFils / 1.05);
-    const shippingFils = order?.shippingFils || 0;
-    const discountFils = order?.discountFils || 0;
+    const subtotalFils = order.subtotalFils;
+    const vatFils = order.vatFils;
+    const shippingFils = order.shippingFils || 0;
+    const discountFils = order.discountFils || 0;
 
     const doc = generateTaxInvoicePDF({
       invoiceNumber,
       orderNumber: displayOrderNumber,
-      invoiceType: order?.isB2B ? "full" : "simplified",
-      issueDate: order?.date || "21 Nov 2026",
-      supplyDate: order?.date || "21 Nov 2026",
+      invoiceType: order.isB2B ? "full" : "simplified",
+      issueDate: order.date,
+      supplyDate: order.date,
       supplier: {
         name: "MKN Electronics L.L.C.",
         address: "Al Quoz Industrial 1, P.O. Box 48291, Dubai, UAE",

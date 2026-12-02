@@ -62,3 +62,4 @@ export function verifySessionToken(token: string | undefined | null): AuthUser |
     return null;
   }
 }
+

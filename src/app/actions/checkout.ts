@@ -266,7 +266,7 @@ export async function processCheckoutAction(input: CheckoutInput) {
       ? "paid"
       : "pending";
 
-  // 9. PERSIST THE REAL ORDER & TAX INVOICE
+  // 9. PERSIST THE REAL ORDER, LINE ITEMS, & TAX INVOICE IN SUPABASE
   const now = new Date();
   const dateFormatted = new Intl.DateTimeFormat("en-AE", {
     timeZone: "Asia/Dubai",
@@ -275,17 +275,116 @@ export async function processCheckoutAction(input: CheckoutInput) {
     day: "numeric",
   }).format(now);
 
+  const formattedAddress = `${validated.streetAddress}, ${validated.area}${
+    validated.buildingName ? `, ${validated.buildingName}` : ""
+  }${validated.apartmentNumber ? `, ${validated.apartmentNumber}` : ""}`;
+  const trackingNumber = `${validated.emirate.slice(0, 3).toUpperCase()}-EXP-${randomSuffix}`;
+  const courierName =
+    validated.deliveryMethod === "express"
+      ? "Dubai Same-Day Express"
+      : "Emirates Standard Courier";
+
+  let persistedOrderId = `ord-${randomSuffix}`;
+
+  const supabase = createAdminClient();
+  const dbPaymentMethod =
+    validated.paymentMethod === "manual_transfer" || validated.paymentMethod === "tabby"
+      ? "cod"
+      : validated.paymentMethod;
+
+  const { data: orderRow, error: orderInsertErr } = await (supabase.from("orders") as any)
+    .insert({
+      order_number: orderNumber,
+      user_id: currentUser.id,
+      guest_name: validated.fullName,
+      guest_email: currentUser.email,
+      guest_phone: validated.phone,
+      shipping_address: {
+        emirate: validated.emirate,
+        area: validated.area,
+        street_address: validated.streetAddress,
+        building_name: validated.buildingName,
+        apartment_number: validated.apartmentNumber,
+      },
+      subtotal_fils: taxSummary.subtotalFils,
+      vat_fils: taxSummary.vatFils,
+      shipping_fils: taxSummary.shippingFils,
+      discount_fils: taxSummary.discountFils,
+      total_fils: taxSummary.totalFils,
+      currency: "AED",
+      payment_method: dbPaymentMethod,
+      payment_status: initialPaymentStatus,
+      order_status: "processing",
+      tracking_number: trackingNumber,
+      courier_name: courierName,
+      internal_notes: `[${STORE_VERSION.toUpperCase()}] Payment Method: ${formatPaymentMethodLabel(validated.paymentMethod)} (${paymentResult.transactionId})`,
+    })
+    .select("id")
+    .single();
+
+  if (orderInsertErr || !orderRow?.id) {
+    console.error("Supabase order insert error:", orderInsertErr);
+    throw new Error("Unable to record your order in our database. Please try again.");
+  }
+
+  persistedOrderId = orderRow.id;
+
+  // Insert order_items rows in Supabase
+  const orderItemsPayload = resolvedItems.map((it) => {
+    const lineTotal = it.unitPriceFils * it.quantity;
+    const lineVat = Math.round(lineTotal - lineTotal / 1.05);
+    const lineSub = lineTotal - lineVat;
+    return {
+      order_id: persistedOrderId,
+      product_id: isValidUuid(it.productId) ? it.productId : null,
+      variant_id: isValidUuid(it.variantId) ? it.variantId : null,
+      product_title: it.title,
+      sku: it.sku,
+      unit_price_fils: it.unitPriceFils,
+      quantity: it.quantity,
+      line_subtotal_fils: lineSub,
+      line_vat_fils: lineVat,
+      line_total_fils: lineTotal,
+    };
+  });
+
+  const { error: itemsInsertErr } = await (supabase.from("order_items") as any).insert(
+    orderItemsPayload
+  );
+  if (itemsInsertErr) {
+    console.warn("Supabase order_items insert note:", itemsInsertErr);
+  }
+
+  // Insert official FTA invoice record in Supabase
+  const { error: invoiceInsertErr } = await (supabase.from("invoices") as any).insert({
+    invoice_number: invoiceNumber,
+    order_id: persistedOrderId,
+    invoice_type: taxSummary.invoiceType,
+    customer_name: validated.fullName,
+    customer_email: currentUser.email,
+    customer_address: `${formattedAddress}, ${validated.emirate}, UAE`,
+    customer_trn: validated.customerTRN?.trim() || null,
+    customer_company_name: validated.companyName?.trim() || null,
+    currency: "AED",
+    subtotal_fils: taxSummary.subtotalFils,
+    vat_rate_percent: 5.0,
+    vat_fils: taxSummary.vatFils,
+    total_fils: taxSummary.totalFils,
+  });
+  if (invoiceInsertErr) {
+    console.warn("Supabase invoices insert note:", invoiceInsertErr);
+  }
+
+  // Sync local store cache
   saveStoredOrder({
-    id: `ord-${randomSuffix}`,
+    id: persistedOrderId,
     orderNumber,
     invoiceNumber,
     customer: validated.fullName,
     email: currentUser.email,
     phone: validated.phone,
     emirate: validated.emirate,
-    address: `${validated.streetAddress}, ${validated.area}${
-      validated.buildingName ? `, ${validated.buildingName}` : ""
-    }${validated.apartmentNumber ? `, ${validated.apartmentNumber}` : ""}`,
+    address: formattedAddress,
     items: resolvedItems.map((it) => ({
       title: it.title,
       sku: it.sku,
@@ -305,18 +404,15 @@ export async function processCheckoutAction(input: CheckoutInput) {
     cardBrand,
     storeVersion: STORE_VERSION,
     orderStatus: "processing",
-    trackingNumber: `${validated.emirate.slice(0, 3).toUpperCase()}-EXP-${randomSuffix}`,
-    courierName:
-      validated.deliveryMethod === "express"
-        ? "Dubai Same-Day Express"
-        : "Emirates Standard Courier",
+    trackingNumber,
+    courierName,
     date: dateFormatted,
     createdAt: now.toISOString(),
     isB2B: Boolean(validated.customerTRN?.trim()),
     customerTRN: validated.customerTRN,
   });
 
-  // 10. Reduce product stock inventory immediately
+  // 10. Reduce product stock inventory in local store and Supabase
   reduceProductStock(
     validated.items.map((it) => ({
       productId: it.productId,
@@ -325,7 +421,23 @@ export async function processCheckoutAction(input: CheckoutInput) {
     }))
   );
 
-  // 11. Save delivery address & sync order to Supabase Database
+  try {
+    for (const item of validated.items) {
+      if (isValidUuid(item.productId)) {
+        const prod = currentProducts.find((p) => p.id === item.productId);
+        if (prod) {
+          const nextStock = Math.max(0, prod.stock_quantity - item.quantity);
+          await (supabase.from("products") as any)
+            .update({ stock_quantity: nextStock })
+            .eq("id", item.productId);
+        }
+      }
+    }
+  } catch (stockErr) {
+    console.warn("Supabase stock decrement note:", stockErr);
+  }
+
+  // 11. Save delivery address to user profile in Supabase
   try {
     const shouldSaveAddress = validated.saveAddress !== false;
     if (shouldSaveAddress) {
@@ -354,46 +466,8 @@ export async function processCheckoutAction(input: CheckoutInput) {
         });
       }
     }
-
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (serviceKey && serviceKey !== "dummy-service-role-key" && !serviceKey.startsWith("dummy")) {
-      const supabase = createAdminClient();
-      const dbPaymentMethod =
-        validated.paymentMethod === "manual_transfer" || validated.paymentMethod === "tabby"
-          ? "cod"
-          : validated.paymentMethod;
-      await (supabase.from("orders") as any).insert({
-        order_number: orderNumber,
-        user_id: currentUser.id,
-        guest_name: validated.fullName,
-        guest_email: currentUser.email,
-        guest_phone: validated.phone,
-        shipping_address: {
-          emirate: validated.emirate,
-          area: validated.area,
-          street_address: validated.streetAddress,
-          building_name: validated.buildingName,
-          apartment_number: validated.apartmentNumber,
-        },
-        subtotal_fils: taxSummary.subtotalFils,
-        vat_fils: taxSummary.vatFils,
-        shipping_fils: taxSummary.shippingFils,
-        discount_fils: taxSummary.discountFils,
-        total_fils: taxSummary.totalFils,
-        currency: "AED",
-        payment_method: dbPaymentMethod,
-        payment_status: initialPaymentStatus,
-        order_status: "processing",
-        tracking_number: `${validated.emirate.slice(0, 3).toUpperCase()}-EXP-${randomSuffix}`,
-        courier_name:
-          validated.deliveryMethod === "express"
-            ? "Dubai Same-Day Express"
-            : "Emirates Standard Courier",
-        internal_notes: `[${STORE_VERSION.toUpperCase()}] Payment Method: ${formatPaymentMethodLabel(validated.paymentMethod)} (${paymentResult.transactionId})`,
-      });
-    }
-  } catch (supabaseErr) {
-    console.warn("Supabase order/address sync note:", supabaseErr);
+  } catch (addrErr) {
+    console.warn("Supabase address sync note:", addrErr);
   }
 
   revalidatePath("/catalogue");
