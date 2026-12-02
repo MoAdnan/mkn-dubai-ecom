@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { getOrderByNumberAction } from "@/app/actions/orders";
 import { OrderConfirmationClient } from "./confirmation-client";
 import { Loader2 } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata = {
-  title: "Order Confirmation | MKN Electronics Dubai",
+  title: `Order Confirmation | ${BRAND.fullName}`,
 };
 
 interface OrderConfirmationPageProps {

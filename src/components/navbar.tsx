@@ -24,6 +24,8 @@ import {
 import { useCart } from "@/components/cart-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CartDrawer } from "@/components/cart-drawer";
+import { BrandLogo } from "@/components/brand-logo";
+import { BRAND } from "@/lib/config/brand";
 import { getCurrentUserAction } from "@/app/actions/auth";
 import type { AuthUser } from "@/lib/services/auth-service";
 
@@ -115,14 +117,14 @@ export function Navbar() {
             <div className="flex items-center gap-4 text-muted-foreground">
               <span className="hidden lg:flex items-center gap-1 text-[11px]">
                 <MapPin className="w-3 h-3 text-cyan-400" />
-                <span>Deira, Dubai, UAE</span>
+                <span>{BRAND.showroomLocation}</span>
               </span>
               <a
-                href="tel:+971561036858"
+                href={`tel:+${BRAND.phoneDigits}`}
                 className="hidden sm:flex items-center gap-1 text-[11px] hover:text-cyan-400 transition-colors"
               >
                 <Phone className="w-3 h-3 text-violet-400" />
-                <span>+971 56 103 6858</span>
+                <span>{BRAND.phoneDisplay}</span>
               </a>
               <span className="font-mono text-cyan-400 font-semibold px-1.5 py-0.5 rounded bg-cyan-500/10 text-[10px] border border-cyan-500/20">
                 AED (د.إ)
@@ -145,22 +147,8 @@ export function Navbar() {
             </button>
 
             {/* Brand Logo */}
-            <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
-              <div className="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-violet-600 p-[1px] shadow-md shadow-cyan-500/20 group-hover:shadow-cyan-500/40 transition-shadow">
-                <div className="w-full h-full bg-background rounded-[11px] flex items-center justify-center">
-                  <span className="font-heading font-black text-transparent bg-clip-text bg-gradient-to-br from-cyan-400 to-violet-400 text-lg">
-                    MK
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-heading font-black tracking-tight text-lg sm:text-xl leading-tight text-foreground flex items-center gap-1">
-                  MKN <span className="text-cyan-400 font-normal">ELECTRONICS</span>
-                </span>
-                <span className="text-[10px] tracking-wider text-muted-foreground uppercase font-medium">
-                  Dubai • United Arab Emirates
-                </span>
-              </div>
+            <Link href="/" className="flex-shrink-0">
+              <BrandLogo size="md" showTagline />
             </Link>
 
             {/* Live Search bar */}

@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { BRAND } from "@/lib/config/brand";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -9,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin/", "/account/", "/checkout/"],
       },
     ],
-    sitemap: "https://mkn-dubai.ae/sitemap.xml",
+    sitemap: `${BRAND.sitemapDomain}/sitemap.xml`,
   };
 }
 

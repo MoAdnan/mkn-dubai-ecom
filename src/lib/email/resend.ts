@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { formatAED } from "@/lib/utils";
+import { BRAND } from "@/lib/config/brand";
 
 export interface SendOrderEmailParams {
   toEmail: string;
@@ -44,17 +45,17 @@ export async function sendOrderConfirmationEmail(params: SendOrderEmailParams) {
     <html>
       <head>
         <meta charset="utf-8">
-        <title>Order Confirmation - MKN Electronics Dubai</title>
+        <title>Order Confirmation - ${BRAND.fullName}</title>
       </head>
       <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px;">
         <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
           <!-- Header -->
           <div style="background-color: #0f172a; padding: 24px; text-align: center;">
             <h1 style="color: #ffffff; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px;">
-              MKN <span style="color: #00f2fe;">ELECTRONICS DUBAI</span>
+              ${BRAND.primaryName} <span style="color: #00f2fe;">${BRAND.secondaryName} DUBAI</span>
             </h1>
             <p style="color: #94a3b8; margin: 4px 0 0 0; font-size: 11px; text-transform: uppercase;">
-              Commercial License: 1048291 • TRN: 100482918200003
+              Commercial License: ${BRAND.licenseNumber} • TRN: ${BRAND.trn}
             </p>
           </div>
 
@@ -62,7 +63,7 @@ export async function sendOrderConfirmationEmail(params: SendOrderEmailParams) {
           <div style="padding: 32px 24px;">
             <h2 style="color: #0f172a; font-size: 18px; margin-top: 0;">Dear ${params.customerName},</h2>
             <p style="color: #475569; font-size: 14px; line-height: 1.5;">
-              Thank you for shopping with MKN Electronics Dubai. Your order has been confirmed and is being prepared for dispatch.
+              Thank you for shopping with ${BRAND.fullName}. Your order has been confirmed and is being prepared for dispatch.
             </p>
 
             <div style="background-color: #f1f5f9; border-radius: 12px; padding: 16px; margin: 20px 0;">
@@ -98,8 +99,8 @@ export async function sendOrderConfirmationEmail(params: SendOrderEmailParams) {
 
           <!-- Footer -->
           <div style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px; text-align: center; font-size: 11px; color: #64748b;">
-            <p style="margin: 0;">MKN Electronics L.L.C. • Al Quoz Industrial 1, Dubai, United Arab Emirates</p>
-            <p style="margin: 4px 0 0 0;">Customer Care: +971 4 398 2211 • support@mkn-dubai.ae</p>
+            <p style="margin: 0;">${BRAND.legalName} • ${BRAND.showroomLocation}</p>
+            <p style="margin: 4px 0 0 0;">Customer Care: ${BRAND.phoneDisplay} • ${BRAND.supportEmail}</p>
           </div>
         </div>
       </body>
@@ -108,7 +109,7 @@ export async function sendOrderConfirmationEmail(params: SendOrderEmailParams) {
 
   try {
     const result = await resend.emails.send({
-      from: "MKN Electronics Dubai <orders@mkn-dubai.ae>",
+      from: `${BRAND.fullName} <${BRAND.ordersFromEmail}>`,
       to: [params.toEmail],
       subject: `Order Confirmed: ${params.orderNumber} (Tax Invoice ${params.invoiceNumber})`,
       html: emailHtml,

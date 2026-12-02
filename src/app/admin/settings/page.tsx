@@ -3,12 +3,13 @@
 import * as React from "react";
 import { Settings, Save, CheckCircle2, ShieldCheck, Building2, Lock } from "lucide-react";
 import { PAYMENT_FEATURES, STORE_VERSION } from "@/lib/config/version";
+import { BRAND } from "@/lib/config/brand";
 
 export default function AdminSettingsPage() {
-  const [storeName, setStoreName] = React.useState("MKN Electronics L.L.C.");
+  const [storeName, setStoreName] = React.useState<string>(BRAND.legalName);
   const [tagline, setTagline] = React.useState("Dubai's Premier Flagship Electronics Destination");
-  const [licenseNumber, setLicenseNumber] = React.useState("1048291");
-  const [trn, setTrn] = React.useState("100482918200003");
+  const [licenseNumber, setLicenseNumber] = React.useState<string>(BRAND.licenseNumber);
+  const [trn, setTrn] = React.useState<string>(BRAND.trn);
   const [vatRate, setVatRate] = React.useState(5.0);
   const [freeShippingThresholdAED, setFreeShippingThresholdAED] = React.useState(250);
   const [standardDeliveryFeeAED, setStandardDeliveryFeeAED] = React.useState(20);

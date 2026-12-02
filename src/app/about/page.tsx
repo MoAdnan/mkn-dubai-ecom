@@ -1,10 +1,11 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { Building2, ShieldCheck, Truck, Award, CheckCircle2 } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "About Us | MKN Electronics Dubai",
-  description: "Learn more about MKN Electronics L.L.C., Dubai's premier online electronics destination.",
+  title: `About Us | ${BRAND.fullName}`,
+  description: `Learn more about ${BRAND.legalName}, Dubai's premier online electronics destination.`,
 };
 
 export default function AboutPage() {
@@ -12,13 +13,13 @@ export default function AboutPage() {
     <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
       <div className="text-center space-y-4">
         <span className="text-xs font-semibold text-cyan-400 uppercase tracking-widest">
-          About MKN Electronics
+          About {BRAND.primaryName} {BRAND.secondaryName}
         </span>
         <h1 className="font-heading text-3xl sm:text-5xl font-black text-foreground">
           Pioneering Electronics Retail in the UAE
         </h1>
         <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-          Founded in Dubai, MKN Electronics L.L.C. was built to deliver genuine flagship tech, transparent 5% FTA VAT tax compliance, and express fulfillment across all seven Emirates.
+          Founded in Dubai, {BRAND.legalName} was built to deliver genuine flagship tech, transparent 5% FTA VAT tax compliance, and express fulfillment across all seven Emirates.
         </p>
       </div>
 
@@ -31,7 +32,7 @@ export default function AboutPage() {
             Dubai Commercial Registration
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            MKN Electronics L.L.C. operates under Dubai Commercial License No. <strong>1048291</strong> with headquarters and primary fulfillment center in Al Quoz Industrial Area 1, Dubai, UAE.
+            {BRAND.legalName} operates under Dubai Commercial License No. <strong>{BRAND.licenseNumber}</strong> with headquarters and primary fulfillment center in {BRAND.showroomLocation}.
           </p>
         </div>
 
@@ -43,7 +44,7 @@ export default function AboutPage() {
             Federal Tax Authority (FTA) Registered
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Fully registered for UAE Value Added Tax under TRN: <strong>100482918200003</strong>. Every order receives a sequential, gapless Tax Invoice with explicit VAT line accounting.
+            Fully registered for UAE Value Added Tax under TRN: <strong>{BRAND.trn}</strong>. Every order receives a sequential, gapless Tax Invoice with explicit VAT line accounting.
           </p>
         </div>
 

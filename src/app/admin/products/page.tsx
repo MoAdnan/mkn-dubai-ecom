@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { type DemoProduct } from "@/lib/products-data";
 import { formatAED, aedToFils } from "@/lib/utils";
+import { BRAND } from "@/lib/config/brand";
 import {
   getAdminProductsAction,
   saveProductAction,
@@ -107,7 +108,7 @@ export default function AdminProductsPage() {
   const openCreateModal = () => {
     setEditingProduct(null);
     setTitle("");
-    setSku(`MKN-${Date.now().toString().slice(-6)}`);
+    setSku(`${BRAND.skuPrefix}-${Date.now().toString().slice(-6)}`);
     setPriceAED(1999);
     setSalePriceAED(undefined);
     setStock(20);

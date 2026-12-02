@@ -15,6 +15,8 @@ import {
   Building2,
 } from "lucide-react";
 import { PAYMENT_FEATURES } from "@/lib/config/version";
+import { BRAND } from "@/lib/config/brand";
+import { BrandLogo } from "@/components/brand-logo";
 
 export function Footer() {
   const [currentYear, setCurrentYear] = React.useState<number>(2026);
@@ -75,17 +77,8 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand info */}
           <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-violet-600 p-[1px]">
-                <div className="w-full h-full bg-background rounded-[11px] flex items-center justify-center">
-                  <span className="font-heading font-black text-transparent bg-clip-text bg-gradient-to-br from-cyan-400 to-violet-400 text-sm">
-                    MK
-                  </span>
-                </div>
-              </div>
-              <span className="font-heading font-black text-lg text-foreground tracking-tight">
-                MKN <span className="text-cyan-400 font-normal">ELECTRONICS</span>
-              </span>
+            <Link href="/" className="inline-block">
+              <BrandLogo size="sm" />
             </Link>
 
             <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
@@ -96,22 +89,22 @@ export function Footer() {
             <div className="space-y-2 text-xs pt-1">
               <p className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Showroom & Warehouse: Deira, Dubai, UAE</span>
+                <span>Showroom & Warehouse: {BRAND.showroomLocation}</span>
               </p>
               <p className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-emerald-400" />
                 <a
-                  href="https://wa.me/971561036858"
+                  href={`https://wa.me/${BRAND.phoneDigits}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-emerald-400 transition-colors"
                 >
-                  Phone & WhatsApp: +971 56 103 6858 (Sat - Thu, 9 AM - 8 PM GST)
+                  Phone & WhatsApp: {BRAND.phoneDisplay} (Sat - Thu, 9 AM - 8 PM GST)
                 </a>
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Support: support@mkn-dubai.ae</span>
+                <span>Support: {BRAND.supportEmail}</span>
               </p>
             </div>
           </div>
@@ -184,7 +177,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/about" className="hover:text-cyan-400 transition-colors">
-                  About MKN Dubai
+                  About {BRAND.brandName}
                 </Link>
               </li>
             </ul>
@@ -224,10 +217,10 @@ export function Footer() {
             <Building2 className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
               <p className="font-medium text-foreground">
-                MKN Electronics L.L.C. • Commercial License No. <strong>1048291</strong>
+                {BRAND.legalName} • Commercial License No. <strong>{BRAND.licenseNumber}</strong>
               </p>
               <p className="text-muted-foreground font-mono">
-                Tax Registration Number (TRN): <strong className="text-foreground">100482918200003</strong>
+                Tax Registration Number (TRN): <strong className="text-foreground">{BRAND.trn}</strong>
               </p>
               <p className="text-[11px] text-muted-foreground">
                 Regulated and registered under the United Arab Emirates Federal Tax Authority (FTA).
@@ -266,7 +259,7 @@ export function Footer() {
 
         {/* Bottom copyright */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground/80 gap-4">
-          <p suppressHydrationWarning>© {currentYear} MKN Electronics L.L.C. All rights reserved. Made in Dubai, UAE.</p>
+          <p suppressHydrationWarning>© {currentYear} {BRAND.legalName} All rights reserved. Made in Dubai, UAE.</p>
           <p className="flex items-center gap-1">
             <span>Official Distributor for UAE & GCC</span>
           </p>

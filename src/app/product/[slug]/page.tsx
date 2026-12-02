@@ -6,6 +6,7 @@ import { getProductBySlug, getProducts } from "@/lib/services/products";
 import { DEMO_PRODUCTS, type DemoProduct } from "@/lib/products-data";
 import { ProductDetailView } from "@/components/product-detail-view";
 import { filsToAED } from "@/lib/utils";
+import { BRAND } from "@/lib/config/brand";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -26,7 +27,7 @@ export async function generateMetadata({
   const product = await getProductBySlug(slug);
 
   if (!product) {
-    return { title: "Product Not Found | MKN Dubai" };
+    return { title: `Product Not Found | ${BRAND.brandName}` };
   }
 
   const priceAED = filsToAED(product.sale_price_fils || product.base_price_fils);
@@ -35,7 +36,7 @@ export async function generateMetadata({
     title: `${product.title} | Buy in Dubai UAE`,
     description: `${product.short_description} Available now for AED ${priceAED} with official UAE warranty and same-day delivery.`,
     openGraph: {
-      title: `${product.title} - MKN Electronics Dubai`,
+      title: `${product.title} - ${BRAND.fullName}`,
       description: product.short_description,
       images: product.images[0]?.url ? [{ url: product.images[0].url }] : [],
     },
@@ -66,7 +67,7 @@ async function ProductContent({ slug }: { slug: string }) {
     },
     offers: {
       "@type": "Offer",
-      url: `https://mkn-dubai.ae/product/${product.slug}`,
+      url: `${BRAND.sitemapDomain}/product/${product.slug}`,
       priceCurrency: "AED",
       price: priceAED,
       priceValidUntil: "2027-12-31",
@@ -77,7 +78,7 @@ async function ProductContent({ slug }: { slug: string }) {
           : "https://schema.org/OutOfStock",
       seller: {
         "@type": "Organization",
-        name: "MKN Electronics L.L.C.",
+        name: BRAND.legalName,
       },
     },
     aggregateRating: {

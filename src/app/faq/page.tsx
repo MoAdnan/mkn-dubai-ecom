@@ -1,24 +1,25 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { PAYMENT_FEATURES } from "@/lib/config/version";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions | MKN Electronics Dubai",
+  title: `Frequently Asked Questions | ${BRAND.fullName}`,
   description: "Answers to common questions about UAE delivery, warranty, tax invoices, and payments.",
 };
 
 const FAQS = [
   {
-    q: "Are all electronics sold by MKN Dubai 100% genuine with UAE warranty?",
+    q: `Are all electronics sold by ${BRAND.brandName} 100% genuine with UAE warranty?`,
     a: "Yes, 100%. We source exclusively from authorized UAE brand distributors (Apple UAE, Samsung Gulf, Sony Middle East, ASUS Middle East). All products carry official TDRA approval and manufacturer warranty valid at authorized service centers across the UAE.",
   },
   {
     q: "How does Same-Day Express Delivery in Dubai work?",
-    a: "Orders placed before 4:00 PM GST for Dubai and Sharjah addresses are dispatched directly from our Al Quoz fulfillment warehouse and delivered within 4 hours. Standard delivery across other Emirates takes 1 to 2 business days.",
+    a: "Orders placed before 4:00 PM GST for Dubai and Sharjah addresses are dispatched directly from our Dubai fulfillment center and delivered within 4 hours. Standard delivery across other Emirates takes 1 to 2 business days.",
   },
   {
     q: "Do your prices include the 5% UAE VAT?",
-    a: "Yes. In accordance with UAE Federal Tax Authority (FTA) retail regulations, all prices displayed on our website are inclusive of 5% VAT. A sequential, FTA-compliant Tax Invoice is generated automatically upon order payment.",
+    a: "Yes. In accordance with UAE Federal Tax Authority (FTA) retail regulations, all prices displayed on our website are inclusive of 5% VAT. A sequential, FTA-compliant Tax Invoice is generated automatically for your order.",
   },
   {
     q: "Can I receive a Full Tax Invoice with my company's TRN for B2B procurement?",
@@ -28,7 +29,7 @@ const FAQS = [
     q: "What payment methods are supported?",
     a: PAYMENT_FEATURES.onlinePaymentsEnabled
       ? "We accept Visa, Mastercard, Apple Pay via our 256-bit SSL encrypted Stripe gateway, Tabby Pay in 4, as well as Cash on Delivery (COD) across all seven Emirates."
-      : "We accept Cash on Delivery (COD) across all seven Emirates, UAE Bank Transfer, or settlement at our Deira, Dubai showroom.",
+      : `We accept Cash on Delivery (COD) across all seven Emirates, UAE Bank Transfer, or settlement at our ${BRAND.showroomLocation} showroom.`,
   },
   {
     q: "What is your return policy for electronics?",
@@ -47,7 +48,7 @@ export default function FAQPage() {
           Frequently Asked Questions
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground">
-          Everything you need to know about purchasing electronics with MKN Dubai.
+          Everything you need to know about purchasing electronics with {BRAND.brandName}.
         </p>
       </div>
 

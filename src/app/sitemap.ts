@@ -1,8 +1,9 @@
 import { MetadataRoute } from "next";
 import { DEMO_PRODUCTS, DEMO_CATEGORIES } from "@/lib/products-data";
+import { BRAND } from "@/lib/config/brand";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://mkn-dubai.ae";
+  const baseUrl = BRAND.sitemapDomain;
 
   const staticPages: MetadataRoute.Sitemap = [
     {

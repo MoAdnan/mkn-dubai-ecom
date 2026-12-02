@@ -9,6 +9,7 @@ import {
   Check,
 } from "lucide-react";
 import { formatAED } from "@/lib/utils";
+import { BRAND } from "@/lib/config/brand";
 import { generateTaxInvoicePDF } from "@/lib/invoice/generate-pdf";
 import type { StoredInvoice } from "@/lib/services/persistent-store";
 
@@ -40,10 +41,10 @@ export function AdminInvoicesClient({ initialInvoices }: AdminInvoicesClientProp
       issueDate: inv.issueDate,
       supplyDate: inv.issueDate,
       supplier: {
-        name: "MKN Electronics L.L.C.",
-        address: "Al Quoz Industrial 1, P.O. Box 48291, Dubai, UAE",
-        trn: "100482918200003",
-        license: "1048291",
+        name: BRAND.legalName,
+        address: BRAND.warehouseAddress,
+        trn: BRAND.trn,
+        license: BRAND.licenseNumber,
       },
       customer: {
         name: inv.customer,
@@ -96,7 +97,7 @@ export function AdminInvoicesClient({ initialInvoices }: AdminInvoicesClientProp
 
         <div className="flex items-center gap-2">
           <div className="px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 text-xs font-mono font-semibold">
-            Supplier TRN: 100482918200003
+            Supplier TRN: {BRAND.trn}
           </div>
         </div>
       </div>

@@ -1,8 +1,9 @@
 import * as React from "react";
 import type { Metadata } from "next";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "Terms and Conditions | MKN Electronics Dubai",
+  title: `Terms and Conditions | ${BRAND.fullName}`,
   description: "Terms and conditions governing orders, payments, warranties, and deliveries in the UAE.",
 };
 
@@ -25,7 +26,7 @@ export default function TermsPage() {
         <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-3">
           <h3 className="font-heading font-bold text-sm text-foreground">1. Introduction</h3>
           <p>
-            These Terms govern your use of the website operated by MKN Electronics L.L.C., a limited liability company incorporated in Dubai, UAE under Commercial License No. 1048291.
+            These Terms govern your use of the website operated by {BRAND.legalName}, a limited liability company incorporated in Dubai, UAE under Commercial License No. {BRAND.licenseNumber}.
           </p>
         </div>
 

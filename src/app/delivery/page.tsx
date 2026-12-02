@@ -1,9 +1,10 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { Truck, Clock, ShieldCheck, MapPin } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "Delivery & Shipping Information | MKN Electronics Dubai",
+  title: `Delivery & Shipping Information | ${BRAND.fullName}`,
   description: "Shipping timelines and rates across Dubai, Abu Dhabi, Sharjah, and Northern Emirates.",
 };
 

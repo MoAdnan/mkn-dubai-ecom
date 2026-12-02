@@ -1,9 +1,10 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { RotateCcw, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "Returns & Refund Policy | MKN Electronics Dubai",
+  title: `Returns & Refund Policy | ${BRAND.fullName}`,
   description: "7-day return guidelines and refund processing for electronics in the UAE.",
 };
 

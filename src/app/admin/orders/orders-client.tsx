@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { formatAED, filsToAED } from "@/lib/utils";
 import { formatPaymentMethodLabel, STORE_VERSION } from "@/lib/config/version";
+import { BRAND } from "@/lib/config/brand";
 import { generateTaxInvoicePDF } from "@/lib/invoice/generate-pdf";
 import {
   updateOrderStatusAction,
@@ -87,10 +88,10 @@ export function AdminOrdersClient({ initialOrders }: AdminOrdersClientProps) {
       issueDate: order.date,
       supplyDate: order.date,
       supplier: {
-        name: "MKN Electronics L.L.C.",
-        address: "Al Quoz Industrial 1, P.O. Box 48291, Dubai, UAE",
-        trn: "100482918200003",
-        license: "1048291",
+        name: BRAND.legalName,
+        address: BRAND.warehouseAddress,
+        trn: BRAND.trn,
+        license: BRAND.licenseNumber,
       },
       customer: {
         name: order.customer,

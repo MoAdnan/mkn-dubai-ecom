@@ -19,6 +19,7 @@ import {
   Store,
 } from "lucide-react";
 import { loginAction } from "@/app/actions/auth";
+import { BRAND } from "@/lib/config/brand";
 
 function AdminLoginContent() {
   const router = useRouter();
@@ -68,7 +69,7 @@ function AdminLoginContent() {
             INTERNAL STORE GOVERNANCE
           </span>
           <h1 className="font-heading text-xl sm:text-2xl font-black text-foreground">
-            MKN Dubai Admin Console
+            {BRAND.brandName} Admin Console
           </h1>
           <p className="text-xs text-muted-foreground">
             Restricted access portal for authorized store executives and operations staff

@@ -26,6 +26,8 @@ import {
   X,
 } from "lucide-react";
 import { formatAED } from "@/lib/utils";
+import { BRAND } from "@/lib/config/brand";
+import { BrandBadge } from "@/components/brand-logo";
 import {
   loginAction,
   logoutAction,
@@ -164,13 +166,9 @@ export function AccountClient({ initialUser, initialOrders }: AccountClientProps
         <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 shadow-2xl space-y-6">
           {/* Header */}
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 to-violet-600 p-[1px] mx-auto shadow-md shadow-cyan-500/20">
-              <div className="w-full h-full bg-background rounded-[15px] flex items-center justify-center font-heading font-black text-transparent bg-clip-text bg-gradient-to-br from-cyan-400 to-violet-400 text-base">
-                MK
-              </div>
-            </div>
+            <BrandBadge size="lg" className="mx-auto" />
             <h1 className="font-heading text-2xl sm:text-3xl font-black text-foreground tracking-tight">
-              Sign In to Your MKN Account
+              Sign In to Your {BRAND.shortName} Account
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
               Fast, secure checkout across all UAE Emirates and real-time order tracking

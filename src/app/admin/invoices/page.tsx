@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { getAdminInvoicesAction } from "@/app/actions/orders";
 import { AdminInvoicesClient } from "./invoices-client";
 import { Loader2 } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata = {
-  title: "UAE Tax Invoices | MKN Admin Dubai",
+  title: `UAE Tax Invoices | ${BRAND.shortName} Admin Dubai`,
 };
 
 export default async function AdminInvoicesPage() {

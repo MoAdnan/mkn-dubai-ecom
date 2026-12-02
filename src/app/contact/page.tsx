@@ -12,11 +12,12 @@ import {
   Building2,
 } from "lucide-react";
 import { ContactInquiryForm } from "@/components/contact-form";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "Contact & WhatsApp Support | MKN Electronics Dubai",
+  title: `Contact & WhatsApp Support | ${BRAND.fullName}`,
   description:
-    "Chat with MKN Electronics Dubai on WhatsApp (+971 56 103 6858) or email support@mkn-dubai.ae for instant product availability and same-day delivery inquiries.",
+    `Chat with ${BRAND.fullName} on WhatsApp (${BRAND.phoneDisplay}) or email ${BRAND.supportEmail} for instant product availability and same-day delivery inquiries.`,
 };
 
 function WhatsAppIcon({ className = "w-5 h-5" }: { className?: string }) {
@@ -29,7 +30,7 @@ function WhatsAppIcon({ className = "w-5 h-5" }: { className?: string }) {
 
 export default function ContactPage() {
   const whatsappUrl =
-    "https://wa.me/971561036858?text=Hello%20MKN%20Dubai%2C%20I%20have%20an%20inquiry%20regarding%20products%20and%20orders.";
+    `https://wa.me/${BRAND.phoneDigits}?text=${encodeURIComponent(`Hello ${BRAND.brandName}, I have an inquiry regarding products and orders.`)}`;
 
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12">
@@ -40,7 +41,7 @@ export default function ContactPage() {
           <span>Live UAE Customer Support</span>
         </span>
         <h1 className="font-heading text-3xl sm:text-4xl font-black text-foreground tracking-tight">
-          Get in Touch with MKN Dubai
+          Get in Touch with {BRAND.brandName}
         </h1>
         <p className="text-sm text-muted-foreground max-w-xl mx-auto">
           Need quick assistance, product advice, or have a delivery question? Connect directly with our Dubai operations team on WhatsApp or email.
@@ -128,10 +129,10 @@ export default function ContactPage() {
                 <div>
                   <p className="font-semibold text-foreground">Email Support (Invoicing & B2B)</p>
                   <a
-                    href="mailto:support@mkn-dubai.ae"
+                    href={`mailto:${BRAND.supportEmail}`}
                     className="font-mono text-foreground hover:text-cyan-400 transition-colors block mt-0.5"
                   >
-                    support@mkn-dubai.ae
+                    {BRAND.supportEmail}
                   </a>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
                     For tax invoices, corporate inquiries, and warranties
@@ -172,11 +173,11 @@ export default function ContactPage() {
           <div className="p-4 rounded-2xl bg-muted/20 border border-border/40 text-xs space-y-1.5">
             <div className="flex items-center gap-2 text-foreground font-semibold">
               <Building2 className="w-4 h-4 text-cyan-400" />
-              <span>MKN Electronics L.L.C.</span>
+              <span>{BRAND.legalName}</span>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Commercial License No. <strong>1048291</strong> • Tax Registration Number (TRN):{" "}
-              <strong className="font-mono text-foreground">100482918200003</strong>
+              Commercial License No. <strong>{BRAND.licenseNumber}</strong> • Tax Registration Number (TRN):{" "}
+              <strong className="font-mono text-foreground">{BRAND.trn}</strong>
             </p>
           </div>
         </div>

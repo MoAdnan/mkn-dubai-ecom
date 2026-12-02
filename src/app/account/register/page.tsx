@@ -18,6 +18,8 @@ import {
   EyeOff,
 } from "lucide-react";
 import { registerUserAction } from "@/app/actions/auth";
+import { BrandBadge } from "@/components/brand-logo";
+import { BRAND } from "@/lib/config/brand";
 
 function RegisterContent() {
   const router = useRouter();
@@ -94,13 +96,9 @@ function RegisterContent() {
     <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 shadow-2xl space-y-6">
       {/* Header */}
       <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 to-violet-600 p-[1px] mx-auto shadow-md shadow-cyan-500/20">
-          <div className="w-full h-full bg-background rounded-[15px] flex items-center justify-center font-heading font-black text-transparent bg-clip-text bg-gradient-to-br from-cyan-400 to-violet-400 text-base">
-            MK
-          </div>
-        </div>
+        <BrandBadge size="lg" className="mx-auto" />
         <h1 className="font-heading text-2xl font-black text-foreground">
-          Create Your MKN Profile
+          Create Your {BRAND.shortName} Profile
         </h1>
         <p className="text-xs text-muted-foreground">
           Create an account to place orders, save your UAE delivery address, and access official FTA tax invoices.

@@ -1,9 +1,10 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { ShieldCheck, Award, Wrench } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "UAE Warranty Policy | MKN Electronics Dubai",
+  title: `UAE Warranty Policy | ${BRAND.fullName}`,
   description: "Official manufacturer warranty coverage details for electronics sold in the UAE.",
 };
 
@@ -28,7 +29,7 @@ export default function WarrantyPage() {
             1. Authorized Regional Service Centers
           </h3>
           <p>
-            Every product purchased from MKN Dubai comes with official UAE manufacturer warranty (minimum 12 months, up to 24 months for select laptops and TVs). You can service your device at official centers across the UAE:
+            Every product purchased from {BRAND.brandName} comes with official UAE manufacturer warranty (minimum 12 months, up to 24 months for select laptops and TVs). You can service your device at official centers across the UAE:
           </p>
           <ul className="list-disc pl-4 space-y-1 text-foreground">
             <li><strong>Apple:</strong> Apple Store Dubai Mall, Mall of the Emirates, Yas Mall, and authorized service providers (Sharaf DG, Virgin).</li>

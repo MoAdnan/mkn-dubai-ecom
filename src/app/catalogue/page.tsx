@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import { getProducts } from "@/lib/services/products";
 import { DEMO_CATEGORIES, DEMO_BRANDS } from "@/lib/products-data";
 import { CatalogueView } from "@/components/catalogue-view";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "Electronics Catalogue | MKN Dubai",
+  title: `Electronics Catalogue | ${BRAND.brandName}`,
   description:
     "Explore Dubai's premier collection of flagship smartphones, gaming laptops, premium audio, and wearables with official UAE warranty.",
 };

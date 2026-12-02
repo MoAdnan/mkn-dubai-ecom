@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Send, CheckCircle2 } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export function ContactInquiryForm() {
   const [submitted, setSubmitted] = React.useState(false);
@@ -116,7 +117,7 @@ export function ContactInquiryForm() {
         className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-xs flex items-center justify-center gap-2 hover:opacity-95 transition-opacity cursor-pointer shadow-lg shadow-primary/20"
       >
         <Send className="w-3.5 h-3.5" />
-        <span>Submit Inquiry to MKN Dubai</span>
+        <span>Submit Inquiry to {BRAND.brandName}</span>
       </button>
     </form>
   );

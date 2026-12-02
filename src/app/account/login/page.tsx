@@ -14,6 +14,8 @@ import {
   EyeOff,
 } from "lucide-react";
 import { loginAction } from "@/app/actions/auth";
+import { BrandBadge } from "@/components/brand-logo";
+import { BRAND } from "@/lib/config/brand";
 
 function LoginContent() {
   const router = useRouter();
@@ -65,13 +67,9 @@ function LoginContent() {
     <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-10 shadow-2xl space-y-6">
       {/* Header */}
       <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 to-violet-600 p-[1px] mx-auto shadow-md shadow-cyan-500/20">
-          <div className="w-full h-full bg-background rounded-[15px] flex items-center justify-center font-heading font-black text-transparent bg-clip-text bg-gradient-to-br from-cyan-400 to-violet-400 text-base">
-            MK
-          </div>
-        </div>
+        <BrandBadge size="lg" className="mx-auto" />
         <h1 className="font-heading text-2xl sm:text-3xl font-black text-foreground tracking-tight">
-          Sign In to Your MKN Account
+          Sign In to Your {BRAND.shortName} Account
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground">
           Sign in with your registered email and password to place orders, save addresses, and track deliveries.

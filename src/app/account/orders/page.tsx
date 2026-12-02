@@ -3,9 +3,10 @@ import { getCurrentUserAction } from "@/app/actions/auth";
 import { getCustomerOrdersAction } from "@/app/actions/orders";
 import { CustomerOrdersClient } from "./orders-client";
 import { Loader2 } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata = {
-  title: "My Orders | MKN Electronics Dubai",
+  title: `My Orders | ${BRAND.fullName}`,
 };
 
 async function OrdersLoader() {

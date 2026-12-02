@@ -28,6 +28,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { BrandBadge } from "@/components/brand-logo";
+import { BRAND } from "@/lib/config/brand";
 import {
   getCurrentUserAction,
   logoutAction,
@@ -196,7 +198,7 @@ export default function AdminLayout({
             {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <span className="font-heading font-black text-sm text-foreground">
-            MKN Admin <span className="text-cyan-400 font-mono text-xs">v2.0</span>
+            {BRAND.shortName} Admin <span className="text-cyan-400 font-mono text-xs">Portal</span>
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -222,14 +224,10 @@ export default function AdminLayout({
         {/* Brand */}
         <div className="p-6 border-b border-border/50">
           <Link href="/admin" className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-violet-600 p-[1px]">
-              <div className="w-full h-full bg-background rounded-[11px] flex items-center justify-center font-heading font-bold text-xs text-cyan-400">
-                MK
-              </div>
-            </div>
+            <BrandBadge size="sm" />
             <div>
               <h2 className="font-heading font-black text-sm text-foreground tracking-tight">
-                MKN Dubai Admin
+                {BRAND.brandName} Admin
               </h2>
               <span className="text-[10px] font-mono text-cyan-400 font-semibold bg-cyan-500/10 px-1.5 py-0.2 rounded border border-cyan-500/20">
                 FTA UAE COMPLIANT
@@ -329,7 +327,7 @@ export default function AdminLayout({
               <span>Dubai Central Fulfillment: Operational</span>
             </span>
             <span>•</span>
-            <span>UAE Tax Authority: TRN 100482918200003</span>
+            <span>UAE Tax Authority: TRN {BRAND.trn}</span>
             <span>•</span>
             <span className="font-mono text-[11px] text-foreground">Role: {user.role.toUpperCase()}</span>
           </div>

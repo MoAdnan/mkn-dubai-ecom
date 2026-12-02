@@ -27,6 +27,7 @@ import {
 import { useCart } from "@/components/cart-provider";
 import { formatAED, aedToFils } from "@/lib/utils";
 import { PAYMENT_FEATURES, type PaymentMethod } from "@/lib/config/version";
+import { BRAND } from "@/lib/config/brand";
 import { processCheckoutAction } from "@/app/actions/checkout";
 import { getCurrentUserAction } from "@/app/actions/auth";
 import { getUserAddressesAction, type UserAddress } from "@/app/actions/addresses";
@@ -1567,7 +1568,7 @@ function CheckoutForm() {
                   </span>
                 </p>
                 <p className="text-[10px] text-muted-foreground">
-                  MKN Electronics L.L.C. • Commercial License No. 1048291 • TRN 100482918200003
+                  {BRAND.legalName} • Commercial License No. {BRAND.licenseNumber} • TRN {BRAND.trn}
                 </p>
               </div>
             </div>

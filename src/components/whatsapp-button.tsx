@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { MessageSquare } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export function WhatsAppFloatingButton() {
   const whatsappUrl =
-    "https://wa.me/971561036858?text=Hello%20MKN%20Dubai%2C%20I%20have%20an%20inquiry%20regarding%20products%20and%20orders.";
+    `https://wa.me/${BRAND.phoneDigits}?text=${encodeURIComponent(`Hello ${BRAND.brandName}, I have an inquiry regarding products and orders.`)}`;
 
   return (
     <aside aria-label="WhatsApp Contact" className="fixed bottom-6 right-6 z-40 flex items-center gap-3">
@@ -14,7 +14,7 @@ export function WhatsAppFloatingButton() {
         target="_blank"
         rel="noopener noreferrer"
         className="group relative flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs shadow-2xl shadow-[#25D366]/40 transition-all duration-300 hover:scale-105 active:scale-95"
-        aria-label="Chat with MKN Dubai on WhatsApp (+971 56 103 6858)"
+        aria-label={`Chat with ${BRAND.brandName} on WhatsApp (${BRAND.phoneDisplay})`}
       >
         {/* Subtle Online Pulse Ring */}
         <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">

@@ -17,6 +17,7 @@ import {
 } from "@/lib/services/persistent-store";
 import { getProducts } from "@/lib/services/products";
 import { aedToFils } from "@/lib/utils";
+import { BRAND } from "@/lib/config/brand";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getCurrentUserAction } from "@/app/actions/auth";
 import { getUserAddressesAction, saveUserAddressAction } from "@/app/actions/addresses";
@@ -191,7 +192,7 @@ export async function processCheckoutAction(input: CheckoutInput) {
   // 6. Generate sequential gapless order & invoice reference
   const randomSuffix = Math.floor(10000 + Math.random() * 90000);
   const currentYear = new Date().getFullYear();
-  const orderNumber = `MKN-${currentYear}-${randomSuffix}`;
+  const orderNumber = `${BRAND.skuPrefix}-${currentYear}-${randomSuffix}`;
   const invoiceNumber = `INV-${currentYear}-${randomSuffix}`;
 
   // 7. V2-Only Online Card Validation (Disabled in v1)

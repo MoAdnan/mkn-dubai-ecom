@@ -3,9 +3,10 @@ import { getAdminProductsAction } from "@/app/actions/admin-products";
 import { getAdminOrdersAction } from "@/app/actions/orders";
 import { AdminDashboardClient } from "./dashboard-client";
 import { Loader2 } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata = {
-  title: "Merchant Dashboard | MKN Electronics Dubai",
+  title: `Merchant Dashboard | ${BRAND.fullName}`,
 };
 
 export default async function AdminDashboardPage() {

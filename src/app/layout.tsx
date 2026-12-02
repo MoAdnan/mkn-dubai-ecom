@@ -6,6 +6,7 @@ import { CartProvider } from "@/components/cart-provider";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { WhatsAppFloatingButton } from "@/components/whatsapp-button";
+import { BRAND } from "@/lib/config/brand";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,8 +25,8 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "MKN Electronics Dubai | Premium Tech & Audio",
-    template: "%s | MKN Dubai",
+    default: `${BRAND.fullName} | Premium Tech & Audio`,
+    template: `%s | ${BRAND.brandName}`,
   },
   description:
     "Leading destination for flagship smartphones, gaming laptops, premium audio, and electronics in Dubai, UAE. 100% genuine UAE warranty and same-day express delivery.",
@@ -36,15 +37,15 @@ export const metadata: Metadata = {
     "Gaming Laptops UAE",
     "Buy Electronics Online UAE",
   ],
-  authors: [{ name: "MKN Electronics LLC" }],
-  creator: "MKN Electronics Dubai",
+  authors: [{ name: BRAND.legalName }],
+  creator: BRAND.fullName,
   openGraph: {
     type: "website",
     locale: "en_AE",
-    url: "https://mkn-dubai-ecom.vercel.app",
-    title: "MKN Electronics Dubai | Premium Tech & Audio",
+    url: BRAND.siteUrl,
+    title: `${BRAND.fullName} | Premium Tech & Audio`,
     description: "Premium electronics delivered across all 7 Emirates. Genuine warranty & 5% VAT tax invoices.",
-    siteName: "MKN Electronics Dubai",
+    siteName: BRAND.fullName,
   },
 };
 

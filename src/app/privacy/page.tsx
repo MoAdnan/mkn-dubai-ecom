@@ -1,9 +1,10 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { PAYMENT_FEATURES } from "@/lib/config/version";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | MKN Electronics Dubai",
+  title: `Privacy Policy | ${BRAND.fullName}`,
   description: "Privacy policy and data protection standards compliant with UAE Federal Personal Data Protection Law.",
 };
 
@@ -34,8 +35,8 @@ export default function PrivacyPage() {
           <h3 className="font-heading font-bold text-sm text-foreground">2. Payment Security</h3>
           <p>
             {PAYMENT_FEATURES.onlinePaymentsEnabled
-              ? "Payment card credentials are encrypted and processed directly by our PCI-DSS Level 1 certified payment gateway (Stripe). MKN Electronics never stores raw credit or debit card numbers on its servers."
-              : "MKN Electronics collects payments via Cash on Delivery or verified Bank/Showroom Settlement. We do not collect, process, or store credit or debit card numbers online."}
+              ? `Payment card credentials are encrypted and processed directly by our PCI-DSS Level 1 certified payment gateway (Stripe). ${BRAND.legalName} never stores raw credit or debit card numbers on its servers.`
+              : `${BRAND.legalName} collects payments via Cash on Delivery or verified Bank/Showroom Settlement. We do not collect, process, or store credit or debit card numbers online.`}
           </p>
         </div>
 

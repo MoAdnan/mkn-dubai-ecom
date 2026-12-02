@@ -1,9 +1,10 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { FileText, Building2, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: "UAE Tax & Invoicing Guide | MKN Electronics Dubai",
+  title: `UAE Tax & Invoicing Guide | ${BRAND.fullName}`,
   description: "Explanation of UAE FTA 5% VAT requirements, simplified and full tax invoices, and legal compliance.",
 };
 
@@ -18,7 +19,7 @@ export default function VatGuidePage() {
           UAE VAT & Tax Invoicing
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground">
-          How MKN Electronics complies with UAE Federal Decree-Law No. (8) of 2017 on Value Added Tax.
+          How {BRAND.legalName} complies with UAE Federal Decree-Law No. (8) of 2017 on Value Added Tax.
         </p>
       </div>
 
@@ -28,9 +29,9 @@ export default function VatGuidePage() {
             1. Registered Taxable Person Details
           </h3>
           <ul className="space-y-1 font-mono text-foreground">
-            <li>Legal Entity: MKN Electronics L.L.C.</li>
-            <li>Commercial License No: 1048291</li>
-            <li>Tax Registration Number (TRN): 100482918200003</li>
+            <li>Legal Entity: {BRAND.legalName}</li>
+            <li>Commercial License No: {BRAND.licenseNumber}</li>
+            <li>Tax Registration Number (TRN): {BRAND.trn}</li>
             <li>Tax Period: Quarterly (Calendar Quarter)</li>
           </ul>
         </div>

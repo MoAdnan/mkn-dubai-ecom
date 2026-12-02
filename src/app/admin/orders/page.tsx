@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { getAdminOrdersAction } from "@/app/actions/orders";
 import { AdminOrdersClient } from "./orders-client";
 import { Loader2 } from "lucide-react";
+import { BRAND } from "@/lib/config/brand";
 
 export const metadata = {
-  title: "Orders & Fulfillment | MKN Admin Dubai",
+  title: `Orders & Fulfillment | ${BRAND.shortName} Admin Dubai`,
 };
 
 export default async function AdminOrdersPage() {
