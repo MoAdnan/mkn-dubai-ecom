@@ -112,10 +112,8 @@ export function OrderConfirmationClient({
       issueDate: order.date,
       supplyDate: order.date,
       supplier: {
-        name: BRAND.legalName,
+        name: BRAND.fullName,
         address: BRAND.warehouseAddress,
-        trn: BRAND.trn,
-        license: BRAND.licenseNumber,
       },
       customer,
       lines,
@@ -220,7 +218,7 @@ export function OrderConfirmationClient({
               FTA Tax Invoice Ready for Download
             </h4>
             <p className="text-muted-foreground">
-              Includes full 5% UAE VAT breakdown, supplier TRN (100482918200003), and itemized tax schedule.
+              Includes full 5% UAE VAT breakdown and itemized order schedule.
             </p>
           </div>
         </div>

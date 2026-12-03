@@ -299,7 +299,7 @@ function RegisterContent() {
                 </label>
                 <input
                   type="text"
-                  placeholder="Tech Solutions L.L.C."
+                  placeholder="e.g. Horizon Tech Trading"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                   className="w-full p-2 rounded-lg bg-background border border-border/80 text-xs"

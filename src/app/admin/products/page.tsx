@@ -308,7 +308,7 @@ export default function AdminProductsPage() {
             warranty_type: "Official UAE Distributor Warranty",
             images: [{ url: finalImage, alt: title.trim(), is_primary: true }],
             variants: [],
-            specs: { Warranty: "12 Months TDRA approved" },
+            specs: { Warranty: "Store Inspection Warranty" },
           };
 
       const updated = await saveProductAction(productToSave);

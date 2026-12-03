@@ -55,7 +55,7 @@ export async function sendOrderConfirmationEmail(params: SendOrderEmailParams) {
               ${BRAND.primaryName} <span style="color: #00f2fe;">${BRAND.secondaryName} DUBAI</span>
             </h1>
             <p style="color: #94a3b8; margin: 4px 0 0 0; font-size: 11px; text-transform: uppercase;">
-              Commercial License: ${BRAND.licenseNumber} • TRN: ${BRAND.trn}
+              ${BRAND.showroomLocation}
             </p>
           </div>
 

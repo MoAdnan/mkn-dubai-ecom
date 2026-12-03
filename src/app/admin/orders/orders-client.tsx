@@ -88,10 +88,8 @@ export function AdminOrdersClient({ initialOrders }: AdminOrdersClientProps) {
       issueDate: order.date,
       supplyDate: order.date,
       supplier: {
-        name: BRAND.legalName,
+        name: BRAND.fullName,
         address: BRAND.warehouseAddress,
-        trn: BRAND.trn,
-        license: BRAND.licenseNumber,
       },
       customer: {
         name: order.customer,

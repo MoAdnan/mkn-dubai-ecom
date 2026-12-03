@@ -12,8 +12,8 @@ export interface InvoiceData {
   supplier: {
     name: string;
     address: string;
-    trn: string;
-    license: string;
+    trn?: string;
+    license?: string;
   };
   customer: {
     name: string;
@@ -81,8 +81,9 @@ export function generateTaxInvoicePDF(data: InvoiceData): jsPDF {
   doc.setFontSize(8.5);
   doc.text(data.supplier.name, 14, 56);
   doc.text(data.supplier.address, 14, 61);
-  doc.text(`TRN: ${data.supplier.trn}`, 14, 66);
-  doc.text(`Commercial License: ${data.supplier.license}`, 14, 71);
+  if (data.supplier.trn) {
+    doc.text(`TRN: ${data.supplier.trn}`, 14, 66);
+  }
 
   // Customer column
   const custX = 115;

@@ -169,15 +169,14 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* UAE Regulatory & Registration Badge */}
+          {/* Store Location Badge */}
           <div className="p-4 rounded-2xl bg-muted/20 border border-border/40 text-xs space-y-1.5">
             <div className="flex items-center gap-2 text-foreground font-semibold">
               <Building2 className="w-4 h-4 text-cyan-400" />
-              <span>{BRAND.legalName}</span>
+              <span>{BRAND.fullName}</span>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Commercial License No. <strong>{BRAND.licenseNumber}</strong> • Tax Registration Number (TRN):{" "}
-              <strong className="font-mono text-foreground">{BRAND.trn}</strong>
+              {BRAND.showroomLocation} • Pre-Owned Mobiles, Gaming Electronics &amp; Accessories
             </p>
           </div>
         </div>

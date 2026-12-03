@@ -935,7 +935,7 @@ function CheckoutForm() {
                       <input
                         id="field-companyName"
                         type="text"
-                        placeholder="e.g. Al-Hashimi Ventures LLC"
+                        placeholder="e.g. Horizon Tech Trading"
                         value={companyName}
                         onChange={(e) => {
                           setCompanyName(e.target.value);
@@ -1568,7 +1568,7 @@ function CheckoutForm() {
                   </span>
                 </p>
                 <p className="text-[10px] text-muted-foreground">
-                  {BRAND.legalName} • Commercial License No. {BRAND.licenseNumber} • TRN {BRAND.trn}
+                  {BRAND.fullName} • {BRAND.showroomLocation}
                 </p>
               </div>
             </div>

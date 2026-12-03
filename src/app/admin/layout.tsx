@@ -230,7 +230,7 @@ export default function AdminLayout({
                 {BRAND.brandName} Admin
               </h2>
               <span className="text-[10px] font-mono text-cyan-400 font-semibold bg-cyan-500/10 px-1.5 py-0.2 rounded border border-cyan-500/20">
-                FTA UAE COMPLIANT
+                STORE OPERATIONS
               </span>
             </div>
           </Link>
@@ -327,7 +327,7 @@ export default function AdminLayout({
               <span>Dubai Central Fulfillment: Operational</span>
             </span>
             <span>•</span>
-            <span>UAE Tax Authority: TRN {BRAND.trn}</span>
+            <span>{BRAND.showroomLocation}</span>
             <span>•</span>
             <span className="font-mono text-[11px] text-foreground">Role: {user.role.toUpperCase()}</span>
           </div>

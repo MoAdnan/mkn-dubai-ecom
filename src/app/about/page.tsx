@@ -29,10 +29,10 @@ export default function AboutPage() {
             <Building2 className="w-5 h-5" />
           </div>
           <h3 className="font-heading font-bold text-base text-foreground">
-            Dubai Commercial Registration
+            Dubai Showroom &amp; Fulfillment
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            {BRAND.legalName} operates under Dubai Commercial License No. <strong>{BRAND.licenseNumber}</strong> with headquarters and primary fulfillment center in {BRAND.showroomLocation}.
+            {BRAND.fullName} operates from {BRAND.showroomLocation} with fast local dispatch across Dubai and the UAE.
           </p>
         </div>
 
@@ -41,10 +41,10 @@ export default function AboutPage() {
             <ShieldCheck className="w-5 h-5" />
           </div>
           <h3 className="font-heading font-bold text-base text-foreground">
-            Federal Tax Authority (FTA) Registered
+            Transparent 5% VAT Pricing
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Fully registered for UAE Value Added Tax under TRN: <strong>{BRAND.trn}</strong>. Every order receives a sequential, gapless Tax Invoice with explicit VAT line accounting.
+            All listed prices are straightforward and transparent in AED. Every order receives a clean itemized invoice for your personal or business records.
           </p>
         </div>
 

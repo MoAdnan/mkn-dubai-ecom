@@ -26,7 +26,7 @@ export default function TermsPage() {
         <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-3">
           <h3 className="font-heading font-bold text-sm text-foreground">1. Introduction</h3>
           <p>
-            These Terms govern your use of the website operated by {BRAND.legalName}, a limited liability company incorporated in Dubai, UAE under Commercial License No. {BRAND.licenseNumber}.
+            These Terms govern your use of the website operated by {BRAND.legalName} in Dubai, UAE.
           </p>
         </div>
 

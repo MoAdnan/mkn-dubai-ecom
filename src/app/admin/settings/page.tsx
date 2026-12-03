@@ -6,10 +6,8 @@ import { PAYMENT_FEATURES, STORE_VERSION } from "@/lib/config/version";
 import { BRAND } from "@/lib/config/brand";
 
 export default function AdminSettingsPage() {
-  const [storeName, setStoreName] = React.useState<string>(BRAND.legalName);
-  const [tagline, setTagline] = React.useState("Dubai's Premier Flagship Electronics Destination");
-  const [licenseNumber, setLicenseNumber] = React.useState<string>(BRAND.licenseNumber);
-  const [trn, setTrn] = React.useState<string>(BRAND.trn);
+  const [storeName, setStoreName] = React.useState<string>(BRAND.fullName);
+  const [tagline, setTagline] = React.useState("Pre-Owned Mobiles, Gaming Electronics & Accessories");
   const [vatRate, setVatRate] = React.useState(5.0);
   const [freeShippingThresholdAED, setFreeShippingThresholdAED] = React.useState(250);
   const [standardDeliveryFeeAED, setStandardDeliveryFeeAED] = React.useState(20);
@@ -34,7 +32,7 @@ export default function AdminSettingsPage() {
           Store Settings & UAE Compliance
         </h1>
         <p className="text-xs text-muted-foreground">
-          Federal Tax Authority (FTA) parameters, trade licensing, emirates delivery rates, and payment gateways.
+          Store identity, UAE VAT parameters, Emirates delivery rates, and payment gateways.
         </p>
       </div>
 
@@ -46,16 +44,16 @@ export default function AdminSettingsPage() {
       )}
 
       <form onSubmit={handleSave} className="space-y-6 text-xs">
-        {/* 1. Legal Entity & Tax */}
+        {/* 1. Store Identity & VAT */}
         <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-4">
           <h2 className="font-heading font-bold text-sm text-foreground flex items-center gap-2">
             <Building2 className="w-4 h-4 text-cyan-400" />
-            <span>UAE Tax & Commercial Registration</span>
+            <span>Store Identity &amp; VAT Configuration</span>
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="font-semibold block mb-1">Registered Trade Name</label>
+              <label className="font-semibold block mb-1">Store Name</label>
               <input
                 type="text"
                 value={storeName}
@@ -65,22 +63,12 @@ export default function AdminSettingsPage() {
             </div>
 
             <div>
-              <label className="font-semibold block mb-1">Dubai Commercial License No.</label>
+              <label className="font-semibold block mb-1">Store Tagline</label>
               <input
                 type="text"
-                value={licenseNumber}
-                onChange={(e) => setLicenseNumber(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="font-semibold block mb-1">Tax Registration Number (TRN)</label>
-              <input
-                type="text"
-                value={trn}
-                onChange={(e) => setTrn(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs font-mono"
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs"
               />
             </div>
 

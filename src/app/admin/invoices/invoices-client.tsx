@@ -41,10 +41,8 @@ export function AdminInvoicesClient({ initialInvoices }: AdminInvoicesClientProp
       issueDate: inv.issueDate,
       supplyDate: inv.issueDate,
       supplier: {
-        name: BRAND.legalName,
+        name: BRAND.fullName,
         address: BRAND.warehouseAddress,
-        trn: BRAND.trn,
-        license: BRAND.licenseNumber,
       },
       customer: {
         name: inv.customer,
@@ -56,7 +54,7 @@ export function AdminInvoicesClient({ initialInvoices }: AdminInvoicesClientProp
       },
       lines: [
         {
-          title: "Flagship Electronics Hardware",
+          title: "Pre-Owned Mobiles & Gaming Hardware",
           sku: "MKN-ECOM-HARDWARE",
           quantity: 1,
           unitPriceFils: inv.totalFils,
@@ -97,7 +95,7 @@ export function AdminInvoicesClient({ initialInvoices }: AdminInvoicesClientProp
 
         <div className="flex items-center gap-2">
           <div className="px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 text-xs font-mono font-semibold">
-            Supplier TRN: {BRAND.trn}
+            {BRAND.fullName} • 5% VAT
           </div>
         </div>
       </div>

@@ -26,13 +26,12 @@ export default function VatGuidePage() {
       <div className="space-y-6 text-xs text-muted-foreground leading-relaxed">
         <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-3">
           <h3 className="font-heading font-bold text-sm text-foreground">
-            1. Registered Taxable Person Details
+            1. Store &amp; Invoicing Details
           </h3>
           <ul className="space-y-1 font-mono text-foreground">
-            <li>Legal Entity: {BRAND.legalName}</li>
-            <li>Commercial License No: {BRAND.licenseNumber}</li>
-            <li>Tax Registration Number (TRN): {BRAND.trn}</li>
-            <li>Tax Period: Quarterly (Calendar Quarter)</li>
+            <li>Storefront: {BRAND.fullName}</li>
+            <li>Location: {BRAND.showroomLocation}</li>
+            <li>Standard VAT Rate: 5.00%</li>
           </ul>
         </div>
 

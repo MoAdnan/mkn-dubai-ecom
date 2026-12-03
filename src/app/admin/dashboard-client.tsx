@@ -221,30 +221,26 @@ export function AdminDashboardClient({
           )}
         </div>
 
-        {/* Quick UAE Compliance & Settings Card */}
+        {/* Quick Storefront Configuration Card */}
         <div className="lg:col-span-4 rounded-2xl border border-border/80 bg-card p-6 space-y-4">
           <h2 className="font-heading font-bold text-base text-foreground">
-            UAE Tax & Legal Configuration
+            Store &amp; Invoicing Overview
           </h2>
 
           <div className="space-y-3 text-xs">
             <div className="p-3 rounded-xl bg-muted/30 border border-border/40 space-y-1">
-              <span className="text-[11px] text-muted-foreground block">
-                Federal Tax Authority TRN
-              </span>
-              <span className="font-mono font-bold text-foreground">100482918200003</span>
+              <span className="text-[11px] text-muted-foreground block">Store Location</span>
+              <span className="font-mono font-bold text-foreground">Deira, Dubai, UAE</span>
             </div>
 
             <div className="p-3 rounded-xl bg-muted/30 border border-border/40 space-y-1">
-              <span className="text-[11px] text-muted-foreground block">
-                Dubai Commercial License
-              </span>
-              <span className="font-mono font-bold text-foreground">1048291 (DED Approved)</span>
+              <span className="text-[11px] text-muted-foreground block">Store Focus</span>
+              <span className="font-semibold text-foreground">Pre-Owned Mobiles, Gaming &amp; Accessories</span>
             </div>
 
             <div className="p-3 rounded-xl bg-muted/30 border border-border/40 space-y-1">
               <span className="text-[11px] text-muted-foreground block">Standard VAT Rate</span>
-              <span className="font-bold text-cyan-400">5.00% (Configurable)</span>
+              <span className="font-bold text-cyan-400">5.00% (Included)</span>
             </div>
 
             <div className="p-3 rounded-xl bg-muted/30 border border-border/40 space-y-1">

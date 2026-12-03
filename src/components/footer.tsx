@@ -206,19 +206,16 @@ export function Footer() {
           </div>
         </div>
 
-        {/* UAE Regulatory & Tax Registration Block */}
+        {/* Store Info & Payment Methods Block */}
         <div className="mt-12 pt-8 border-t border-border/40 grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-muted/20 p-4 rounded-2xl border border-border/30">
           <div className="flex items-start gap-3">
             <Building2 className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
               <p className="font-medium text-foreground">
-                {BRAND.legalName} • Commercial License No. <strong>{BRAND.licenseNumber}</strong>
-              </p>
-              <p className="text-muted-foreground font-mono">
-                Tax Registration Number (TRN): <strong className="text-foreground">{BRAND.trn}</strong>
+                {BRAND.fullName} • {BRAND.showroomLocation}
               </p>
               <p className="text-[11px] text-muted-foreground">
-                Regulated and registered under the United Arab Emirates Federal Tax Authority (FTA).
+                Pre-Owned Mobiles, Gaming Electronics &amp; Accessories — Quality Inspected in Dubai.
               </p>
             </div>
           </div>
@@ -254,9 +251,9 @@ export function Footer() {
 
         {/* Bottom copyright */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground/80 gap-4">
-          <p suppressHydrationWarning>© {currentYear} {BRAND.legalName} All rights reserved. Made in Dubai, UAE.</p>
+          <p suppressHydrationWarning>© {currentYear} {BRAND.fullName}. All rights reserved. Made in Dubai, UAE.</p>
           <p className="flex items-center gap-1">
-            <span>Official Distributor for UAE & GCC</span>
+            <span>Fast Delivery Across All 7 Emirates</span>
           </p>
         </div>
       </div>

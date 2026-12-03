@@ -22,20 +22,14 @@ export const BRAND = {
   shortName: "MKN",
   brandName: "MKN Dubai",
   fullName: "MKN Electronics Dubai",
-  legalName: "MKN Electronics L.L.C.",
+  legalName: "MKN Electronics",
 
   /**
    * LOCATION & TAGLINE
    */
   locationTagline: "Dubai • United Arab Emirates",
   showroomLocation: "Deira, Dubai, UAE",
-  warehouseAddress: "Al Quoz Industrial 1, P.O. Box 48291, Dubai, UAE",
-
-  /**
-   * UAE COMMERCIAL & TAX REGISTRATION (FTA)
-   */
-  licenseNumber: "1048291",
-  trn: "100482918200003",
+  warehouseAddress: "Dubai, United Arab Emirates",
 
   /**
    * CONTACT, SUPPORT & DOMAIN
