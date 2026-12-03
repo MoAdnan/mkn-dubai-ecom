@@ -25,17 +25,20 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: `${BRAND.fullName} | Premium Tech & Audio`,
+    default: `${BRAND.fullName} | Pre-Owned Mobiles, Gaming Electronics & Accessories`,
     template: `%s | ${BRAND.brandName}`,
   },
   description:
-    "Leading destination for flagship smartphones, gaming laptops, premium audio, and electronics in Dubai, UAE. 100% genuine UAE warranty and same-day express delivery.",
+    "Dubai's trusted store for quality-tested pre-owned mobiles, gaming consoles & electronics, and genuine accessories in the UAE. Multi-point inspected with store warranty and fast Emirates delivery.",
   keywords: [
-    "Electronics Dubai",
-    "UAE Tech Store",
-    "Smartphones Dubai",
-    "Gaming Laptops UAE",
-    "Buy Electronics Online UAE",
+    "Pre-Owned Mobiles Dubai",
+    "Used Smartphones UAE",
+    "Pre-Owned iPhone Dubai",
+    "Gaming Electronics Dubai",
+    "Used Gaming Consoles UAE",
+    "Gaming Accessories Dubai",
+    "Mobile Accessories UAE",
+    "Buy Used Phones Online UAE",
   ],
   authors: [{ name: BRAND.legalName }],
   creator: BRAND.fullName,
@@ -43,8 +46,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_AE",
     url: BRAND.siteUrl,
-    title: `${BRAND.fullName} | Premium Tech & Audio`,
-    description: "Premium electronics delivered across all 7 Emirates. Genuine warranty & 5% VAT tax invoices.",
+    title: `${BRAND.fullName} | Pre-Owned Mobiles, Gaming Electronics & Accessories`,
+    description:
+      "Quality-tested pre-owned mobiles, gaming electronics, and accessories delivered across all 7 Emirates. Inspection-verified with store warranty & 5% VAT tax invoices.",
     siteName: BRAND.fullName,
   },
 };

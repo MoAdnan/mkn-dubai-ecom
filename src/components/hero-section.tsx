@@ -21,23 +21,23 @@ export function HeroSection({ products = [] }: HeroSectionProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Column: Typography & CTAs */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            {/* Dubai Exclusive Badge */}
+            {/* Dubai Store Focus Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 text-xs font-semibold backdrop-blur-md">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Official UAE Launch • 2026 Flagship Collections</span>
+              <span>Dubai Quality-Checked • Pre-Owned Mobiles, Gaming &amp; Accessories</span>
             </div>
 
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground leading-[1.08]">
-              Next-Gen Tech, <br />
-              Delivered Same-Day in{" "}
+              Certified Pre-Owned Tech, <br />
+              Delivered Fast in{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-violet-400">
-                Dubai & UAE.
+                Dubai &amp; UAE.
               </span>
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              Experience the pinnacle of consumer electronics. Official TDRA-approved iPhones,
-              M4 Max MacBooks, ROG gaming titans, and audiophile gear with 100% genuine UAE distributor warranty and 5% VAT tax invoices.
+              Shop multi-point inspected pre-owned mobiles, gaming consoles &amp; electronics,
+              and essential accessories—backed by hardware diagnostics, store warranty, and 5% VAT tax invoices.
             </p>
 
             {/* CTAs */}
@@ -55,7 +55,7 @@ export function HeroSection({ products = [] }: HeroSectionProps) {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl border border-border/80 bg-card/60 hover:bg-accent/40 text-foreground font-semibold text-sm transition-all duration-200 hover:border-cyan-500/40"
               >
                 <Zap className="w-4 h-4 text-cyan-400" />
-                <span>Dubai Deals (Save Up to 25%)</span>
+                <span>Flash Deals (Save Up to 25%)</span>
               </Link>
             </div>
 
@@ -67,7 +67,7 @@ export function HeroSection({ products = [] }: HeroSectionProps) {
               </div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-violet-400 flex-shrink-0" />
-                <span>Official UAE Brand Warranty</span>
+                <span>Multi-Point Tested Devices</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />

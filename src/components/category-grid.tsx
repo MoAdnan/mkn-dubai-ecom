@@ -17,7 +17,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
             Shop by Category
           </h2>
           <p className="text-sm text-muted-foreground">
-            Browse live electronics categories backed directly by our Dubai warehouse inventory.
+            Browse pre-owned mobiles, gaming electronics, and accessories from our verified Dubai stock.
           </p>
         </div>
         <Link

@@ -207,11 +207,11 @@ export function CatalogueView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="font-heading text-2xl sm:text-3xl font-black text-foreground">
-              {activeCategoryName || "Electronics Catalogue"}
+              {activeCategoryName || "Pre-Owned Mobiles, Gaming & Accessories"}
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
               Showing {filteredProducts.length}{" "}
-              {filteredProducts.length === 1 ? "product" : "products"} with official UAE warranty
+              {filteredProducts.length === 1 ? "verified product" : "verified products"} ready for UAE delivery
             </p>
           </div>
 

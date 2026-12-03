@@ -243,8 +243,8 @@ export function ProductDetailView({
             <div className="p-4 rounded-2xl bg-card border border-border/70 flex items-start gap-3">
               <ShieldCheck className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
               <div className="text-xs">
-                <h4 className="font-semibold text-foreground">Official UAE Warranty</h4>
-                <p className="text-muted-foreground">{product.warranty_months} Months TDRA coverage</p>
+                <h4 className="font-semibold text-foreground">Store Inspection Warranty</h4>
+                <p className="text-muted-foreground">{product.warranty_months} Months tested coverage</p>
               </div>
             </div>
 
@@ -260,7 +260,7 @@ export function ProductDetailView({
               <RotateCcw className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
               <div className="text-xs">
                 <h4 className="font-semibold text-foreground">7-Day Easy Returns</h4>
-                <p className="text-muted-foreground">Unopened items eligible</p>
+                <p className="text-muted-foreground">Fast swap &amp; refund policy</p>
               </div>
             </div>
           </div>
@@ -291,7 +291,7 @@ export function ProductDetailView({
               <span className="text-muted-foreground/40">•</span>
               <span className="text-muted-foreground">{product.reviews_count} customer reviews</span>
               <span className="text-muted-foreground/40">•</span>
-              <span className="text-emerald-400 font-medium">100% Genuine</span>
+              <span className="text-emerald-400 font-medium">100% Quality Tested</span>
             </div>
           </div>
 

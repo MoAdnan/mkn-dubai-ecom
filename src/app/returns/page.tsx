@@ -5,7 +5,8 @@ import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
   title: `Returns & Refund Policy | ${BRAND.fullName}`,
-  description: "7-day return guidelines and refund processing for electronics in the UAE.",
+  description:
+    "7-day return and exchange policy for pre-owned mobiles, gaming electronics, and accessories in the UAE.",
 };
 
 export default function ReturnsPage() {
@@ -26,19 +27,19 @@ export default function ReturnsPage() {
       <div className="space-y-6 text-xs text-muted-foreground leading-relaxed">
         <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-3">
           <h3 className="font-heading font-bold text-sm text-foreground">
-            1. 7-Day Unopened Return Window
+            1. 7-Day Return &amp; Exchange Window
           </h3>
           <p>
-            You may return any electronics purchase within 7 days of delivery, provided the item is brand new, unopened, with all original factory seals, accessories, and promotional gifts intact.
+            You may return or exchange any pre-owned mobile, gaming device, or accessory within 7 days of delivery, provided the item is returned in the same condition as delivered with all included accessories and original packaging (or unopened seals for new accessories).
           </p>
         </div>
 
         <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-3">
           <h3 className="font-heading font-bold text-sm text-foreground">
-            2. Defective Items (Dead on Arrival)
+            2. Hardware Defects Upon Delivery
           </h3>
           <p>
-            If a brand-new device exhibits a hardware failure upon initial unboxing within 48 hours, contact us immediately. Following verification by our technicians or the manufacturer service center, we will issue a direct replacement or full refund.
+            If a device exhibits an unreported hardware fault within 48 hours of delivery, contact us immediately. Following verification by our Dubai technical team, we will issue a direct replacement or full refund.
           </p>
         </div>
 

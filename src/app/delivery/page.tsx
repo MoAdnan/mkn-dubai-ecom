@@ -5,7 +5,8 @@ import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
   title: `Delivery & Shipping Information | ${BRAND.fullName}`,
-  description: "Shipping timelines and rates across Dubai, Abu Dhabi, Sharjah, and Northern Emirates.",
+  description:
+    "Same-day and next-day UAE delivery rates and timelines for pre-owned mobiles, gaming electronics, and accessories across Dubai, Abu Dhabi, and Sharjah.",
 };
 
 export default function DeliveryPage() {

@@ -153,8 +153,8 @@ export default function AdminProductsPage() {
     setSalePriceAED("");
     setStock("20");
     setWarrantyMonths("12");
-    setShortDescription("New flagship device with official UAE warranty.");
-    setDescription("Official distributor stock with 1-year warranty and same-day delivery.");
+    setShortDescription("Quality-tested device ready for fast UAE dispatch.");
+    setDescription("Diagnostic checked pre-owned hardware / gaming gear with store warranty and fast Dubai delivery.");
     setIsFeatured(false);
     setIsDeal(false);
     setImageUrl("");
@@ -860,7 +860,7 @@ export default function AdminProductsPage() {
                 <label className="font-semibold block mb-1">Full Description</label>
                 <textarea
                   rows={3}
-                  placeholder="Detailed specs and distributor warranty notes"
+                  placeholder="Detailed condition grade, battery health, specs, and included accessories"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-muted/40 border border-border/80 text-xs resize-y"

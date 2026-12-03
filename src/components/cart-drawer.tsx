@@ -101,7 +101,7 @@ export function CartDrawer() {
                 </div>
                 <h3 className="font-heading text-lg font-semibold mb-1">Your cart is empty</h3>
                 <p className="text-sm text-muted-foreground max-w-xs mb-6">
-                  Explore Dubai&apos;s best deals on flagship phones, laptops, and smart electronics.
+                  Explore Dubai&apos;s best deals on pre-owned mobiles, gaming electronics, and accessories.
                 </p>
                 <button
                   onClick={() => setIsCartOpen(false)}

@@ -50,10 +50,10 @@ export function DealsStrip({ dealProducts }: { dealProducts: DemoProduct[] }) {
               <span>Limited-Time UAE Flash Offers</span>
             </div>
             <h2 className="font-heading text-2xl sm:text-3xl font-black text-foreground">
-              Dubai Tech Deals
+              Dubai Mobile &amp; Gaming Deals
             </h2>
             <p className="text-sm text-muted-foreground">
-              Guaranteed lowest prices in the UAE with official manufacturer warranty.
+              Unbeatable UAE prices on tested pre-owned phones, gaming gear, and accessories.
             </p>
           </div>
 

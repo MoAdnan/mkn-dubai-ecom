@@ -45,8 +45,8 @@ export function Footer() {
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-foreground font-semibold text-sm">100% Genuine Warranty</h4>
-              <p className="text-xs text-muted-foreground">Official UAE brand distributor stock</p>
+              <h4 className="text-foreground font-semibold text-sm">Quality Tested &amp; Inspected</h4>
+              <p className="text-xs text-muted-foreground">Verified devices with store warranty</p>
             </div>
           </div>
 
@@ -82,8 +82,8 @@ export function Footer() {
             </Link>
 
             <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Dubai&apos;s premier online electronics retailer. Discover the latest flagship smartphones,
-              pro-grade computing, audiophile gear, and smart living devices with guaranteed authenticity and official UAE service.
+              Dubai&apos;s trusted destination for quality-tested pre-owned mobiles, gaming consoles &amp; electronics,
+              and essential accessories—backed by store warranty and fast UAE delivery.
             </p>
 
             <div className="space-y-2 text-xs pt-1">
@@ -114,28 +114,23 @@ export function Footer() {
             <h3 className="font-heading text-foreground font-semibold text-sm mb-4">Shop Categories</h3>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link href="/catalogue?category=smartphones" className="hover:text-cyan-400 transition-colors">
-                  Flagship Smartphones
+                <Link href="/catalogue" className="hover:text-cyan-400 transition-colors">
+                  All Products
                 </Link>
               </li>
               <li>
-                <Link href="/catalogue?category=laptops" className="hover:text-cyan-400 transition-colors">
-                  Laptops & Ultrabooks
+                <Link href="/catalogue?category=pre-owned-mobiles" className="hover:text-cyan-400 transition-colors">
+                  Pre-Owned Mobiles
                 </Link>
               </li>
               <li>
-                <Link href="/catalogue?category=audio" className="hover:text-cyan-400 transition-colors">
-                  Headphones & Hi-Fi
+                <Link href="/catalogue?category=gaming-electronics" className="hover:text-cyan-400 transition-colors">
+                  Gaming Electronics
                 </Link>
               </li>
               <li>
-                <Link href="/catalogue?category=wearables" className="hover:text-cyan-400 transition-colors">
-                  Smartwatches & Fitness
-                </Link>
-              </li>
-              <li>
-                <Link href="/catalogue?category=gaming" className="hover:text-cyan-400 transition-colors">
-                  Gaming Consoles & Gear
+                <Link href="/catalogue?category=accessories" className="hover:text-cyan-400 transition-colors">
+                  Mobile &amp; Gaming Accessories
                 </Link>
               </li>
               <li>

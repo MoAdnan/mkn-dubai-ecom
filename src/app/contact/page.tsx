@@ -17,7 +17,7 @@ import { BRAND } from "@/lib/config/brand";
 export const metadata: Metadata = {
   title: `Contact & WhatsApp Support | ${BRAND.fullName}`,
   description:
-    `Chat with ${BRAND.fullName} on WhatsApp (${BRAND.phoneDisplay}) or email ${BRAND.supportEmail} for instant product availability and same-day delivery inquiries.`,
+    `Chat with ${BRAND.fullName} on WhatsApp (${BRAND.phoneDisplay}) or email ${BRAND.supportEmail} for pre-owned mobile stock checks, gaming hardware availability, and UAE delivery inquiries.`,
 };
 
 function WhatsAppIcon({ className = "w-5 h-5" }: { className?: string }) {

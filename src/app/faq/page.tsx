@@ -5,13 +5,14 @@ import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
   title: `Frequently Asked Questions | ${BRAND.fullName}`,
-  description: "Answers to common questions about UAE delivery, warranty, tax invoices, and payments.",
+  description:
+    "Answers to common questions about pre-owned mobiles, gaming electronics, accessories, store warranty, UAE delivery, and VAT tax invoices.",
 };
 
 const FAQS = [
   {
-    q: `Are all electronics sold by ${BRAND.brandName} 100% genuine with UAE warranty?`,
-    a: "Yes, 100%. We source exclusively from authorized UAE brand distributors (Apple UAE, Samsung Gulf, Sony Middle East, ASUS Middle East). All products carry official TDRA approval and manufacturer warranty valid at authorized service centers across the UAE.",
+    q: `Are pre-owned mobiles and gaming electronics sold by ${BRAND.brandName} tested and covered by warranty?`,
+    a: "Yes, 100%. Every pre-owned smartphone, gaming console, and electronic device undergoes strict multi-point hardware, display, battery health, and connectivity diagnostics before listing, and includes store warranty coverage alongside original serial/IMEI verification.",
   },
   {
     q: "How does Same-Day Express Delivery in Dubai work?",
@@ -32,8 +33,8 @@ const FAQS = [
       : `We accept Cash on Delivery (COD) across all seven Emirates, UAE Bank Transfer, or settlement at our ${BRAND.showroomLocation} showroom.`,
   },
   {
-    q: "What is your return policy for electronics?",
-    a: "We offer a 7-day return policy for unopened, factory-sealed electronics. In the rare case of an out-of-the-box hardware defect, items are eligible for immediate replacement under the official UAE manufacturer warranty.",
+    q: "What is your return policy for pre-owned devices and accessories?",
+    a: "We offer a 7-day return and exchange window for items returned in their exact delivered condition (and unopened packaging for sealed accessories). If any verified hardware issue occurs upon delivery, we provide prompt replacement or a full refund.",
   },
 ];
 
@@ -48,7 +49,7 @@ export default function FAQPage() {
           Frequently Asked Questions
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground">
-          Everything you need to know about purchasing electronics with {BRAND.brandName}.
+          Everything you need to know about buying pre-owned mobiles, gaming electronics, and accessories with {BRAND.brandName}.
         </p>
       </div>
 

@@ -29,7 +29,7 @@ export function NewsletterSection() {
         <div className="relative z-10 max-w-2xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Exclusive Dubai Tech Club</span>
+            <span>Dubai Pre-Owned &amp; Gaming Drops</span>
           </div>
 
           <h2 className="font-heading text-3xl sm:text-4xl font-black text-foreground">
@@ -37,7 +37,7 @@ export function NewsletterSection() {
           </h2>
 
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Subscribe for VIP launch alerts, Dubai flash deals, and technology insights.
+            Subscribe for fresh pre-owned mobile arrivals, gaming hardware restocks, and accessory flash deals.
             No spam, cancel anytime.
           </p>
 

@@ -193,7 +193,7 @@ export function Navbar() {
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input
                   type="text"
-                  placeholder="Search iPhone, MacBook, Sony OLED, AirPods..."
+                  placeholder="Search pre-owned mobiles, PS5, controllers, accessories..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-12 py-2 text-sm bg-muted/40 border border-border/80 rounded-full focus:bg-background focus:outline-none focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20 transition-all placeholder:text-muted-foreground/70"

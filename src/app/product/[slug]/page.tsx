@@ -33,8 +33,8 @@ export async function generateMetadata({
   const priceAED = filsToAED(product.sale_price_fils || product.base_price_fils);
 
   return {
-    title: `${product.title} | Buy in Dubai UAE`,
-    description: `${product.short_description} Available now for AED ${priceAED} with official UAE warranty and same-day delivery.`,
+    title: `${product.title} | Pre-Owned Mobiles, Gaming & Accessories Dubai`,
+    description: `${product.short_description} Available now for AED ${priceAED} at ${BRAND.brandName} — quality-tested pre-owned mobiles, gaming electronics & accessories with store warranty and fast UAE delivery.`,
     openGraph: {
       title: `${product.title} - ${BRAND.fullName}`,
       description: product.short_description,
@@ -71,7 +71,9 @@ async function ProductContent({ slug }: { slug: string }) {
       priceCurrency: "AED",
       price: priceAED,
       priceValidUntil: "2027-12-31",
-      itemCondition: "https://schema.org/NewCondition",
+      itemCondition: product.category_slug.includes("accessor")
+        ? "https://schema.org/NewCondition"
+        : "https://schema.org/UsedCondition",
       availability:
         product.stock_quantity > 0
           ? "https://schema.org/InStock"
@@ -108,7 +110,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <Suspense
         fallback={
           <div className="max-w-7xl mx-auto px-4 py-24 text-center text-muted-foreground animate-pulse">
-            Loading flagship electronics device details...
+            Loading product details...
           </div>
         }
       >

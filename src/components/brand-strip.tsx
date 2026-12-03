@@ -16,7 +16,7 @@ export function BrandStrip({ brands }: BrandStripProps) {
     <section className="py-12 border-y border-border/40 bg-card/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <p className="text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-6">
-          Authorized UAE Retailer For World-Leading Brands
+          Popular Mobile, Gaming &amp; Accessory Brands Available in Dubai
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-8 md:gap-14">

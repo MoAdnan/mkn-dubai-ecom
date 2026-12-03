@@ -9,9 +9,9 @@ import { CatalogueView } from "@/components/catalogue-view";
 import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
-  title: `Electronics Catalogue | ${BRAND.brandName}`,
+  title: `Pre-Owned Mobiles, Gaming & Accessories | ${BRAND.brandName}`,
   description:
-    "Explore Dubai's premier collection of flagship smartphones, gaming laptops, premium audio, and wearables with official UAE warranty.",
+    "Explore Dubai's curated collection of quality-tested pre-owned smartphones, gaming consoles & electronics, and mobile & gaming accessories with store warranty across the UAE.",
 };
 
 async function CatalogueContent() {

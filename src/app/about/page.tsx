@@ -5,7 +5,7 @@ import { BRAND } from "@/lib/config/brand";
 
 export const metadata: Metadata = {
   title: `About Us | ${BRAND.fullName}`,
-  description: `Learn more about ${BRAND.legalName}, Dubai's premier online electronics destination.`,
+  description: `Learn more about ${BRAND.legalName}, Dubai's trusted store for quality-tested pre-owned mobiles, gaming electronics, and accessories.`,
 };
 
 export default function AboutPage() {
@@ -16,10 +16,10 @@ export default function AboutPage() {
           About {BRAND.primaryName} {BRAND.secondaryName}
         </span>
         <h1 className="font-heading text-3xl sm:text-5xl font-black text-foreground">
-          Pioneering Electronics Retail in the UAE
+          Trusted Pre-Owned Mobiles, Gaming &amp; Accessories
         </h1>
         <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-          Founded in Dubai, {BRAND.legalName} was built to deliver genuine flagship tech, transparent 5% FTA VAT tax compliance, and express fulfillment across all seven Emirates.
+          Founded in Dubai, {BRAND.legalName} specializes in thoroughly inspected pre-owned smartphones, gaming consoles &amp; electronics, and genuine accessories—paired with transparent 5% FTA VAT compliance and express fulfillment across all seven Emirates.
         </p>
       </div>
 
@@ -53,10 +53,10 @@ export default function AboutPage() {
             <Award className="w-5 h-5" />
           </div>
           <h3 className="font-heading font-bold text-base text-foreground">
-            100% Genuine Distributor Stock
+            Multi-Point Quality Inspection
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            We partner exclusively with authorized UAE and GCC distributors for Apple, Samsung, Sony, ASUS ROG, Bose, and LG, guaranteeing official regional service warranties.
+            Every pre-owned mobile phone, gaming console, and hardware unit undergoes full battery, display, port, and diagnostic testing before listing—alongside genuine mobile &amp; gaming accessories and store warranty protection.
           </p>
         </div>
 

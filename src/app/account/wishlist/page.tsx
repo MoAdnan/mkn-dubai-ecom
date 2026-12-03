@@ -88,7 +88,7 @@ export default function WishlistPage() {
           <Heart className="w-12 h-12 text-muted-foreground mx-auto" />
           <h2 className="font-heading text-lg font-bold">Your wishlist is empty</h2>
           <p className="text-xs text-muted-foreground">
-            Explore the flagship catalogue and tap the heart icon on any device to save it here.
+            Explore our catalogue of pre-owned mobiles, gaming gear, and accessories and tap the heart icon on any item to save it here.
           </p>
           <Link
             href="/catalogue"

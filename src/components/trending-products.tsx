@@ -13,6 +13,19 @@ export function TrendingProducts({ products }: { products: DemoProduct[] }) {
   const [activeFilter, setActiveFilter] = React.useState<string>("all");
   const [addedIds, setAddedIds] = React.useState<Record<string, boolean>>({});
 
+  const categoryTabs = React.useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const p of products) {
+      if (p.category_slug && p.category_name && !seen.has(p.category_slug)) {
+        seen.set(p.category_slug, p.category_name);
+      }
+    }
+    return [
+      { id: "all", label: "All Items" },
+      ...Array.from(seen.entries()).map(([id, label]) => ({ id, label })),
+    ];
+  }, [products]);
+
   const filtered = React.useMemo(() => {
     if (activeFilter === "all") return products;
     return products.filter((p) => p.category_slug === activeFilter);
@@ -41,25 +54,19 @@ export function TrendingProducts({ products }: { products: DemoProduct[] }) {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
           <div className="inline-flex items-center gap-1 text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-2">
-            <span>Original Stock</span>
+            <span>Tested &amp; Verified</span>
           </div>
           <h2 className="font-heading text-2xl sm:text-3xl font-black text-foreground">
-            Trending Electronics
+            Trending Mobiles, Gaming &amp; Gear
           </h2>
           <p className="text-sm text-muted-foreground">
-            The most sought-after devices in Dubai right now.
+            Popular pre-owned smartphones, gaming electronics, and accessories in Dubai right now.
           </p>
         </div>
 
         {/* Filter Pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {[
-            { id: "all", label: "All Items" },
-            { id: "smartphones", label: "Smartphones" },
-            { id: "laptops", label: "Laptops" },
-            { id: "audio", label: "Audio & Hi-Fi" },
-            { id: "wearables", label: "Wearables" },
-          ].map((tab) => (
+          {categoryTabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveFilter(tab.id)}

@@ -103,13 +103,13 @@ export default function CartPage() {
             Your Cart is Empty
           </h1>
           <p className="text-sm text-muted-foreground">
-            Discover our collection of flagship smartphones, creator laptops, and audiophile gear.
+            Discover our collection of tested pre-owned mobiles, gaming electronics, and accessories.
           </p>
           <Link
             href="/catalogue"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
           >
-            <span>Explore Electronics Catalogue</span>
+            <span>Browse Store Catalogue</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

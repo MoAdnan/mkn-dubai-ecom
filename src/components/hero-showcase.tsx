@@ -62,16 +62,16 @@ export function HeroShowcase({ products }: HeroShowcaseProps) {
   const specList = Object.entries(current.specs || {}).length > 0
     ? Object.entries(current.specs).slice(0, 3).map(([k, v]) => `${k}: ${v}`)
     : [
-        `${current.warranty_months}M Official Warranty`,
-        "TDRA Approved",
+        `${current.warranty_months}M Store Warranty`,
+        "Multi-Point Tested",
         isOutOfStock ? "Out of Stock" : "In Stock (Dubai)",
       ];
 
   const badgeText = current.is_deal
     ? "Special Dubai Deal"
     : current.is_featured
-    ? "Featured Flagship"
-    : "Original Stock";
+    ? "Featured Device"
+    : "Quality Checked";
 
   return (
     <div className="w-full max-w-lg mx-auto relative flex flex-col items-center">
