@@ -372,3 +372,4 @@ export async function deleteBrandAction(id: string): Promise<AdminCategoriesData
 
   return await fetchAdminCategoriesData();
 }
+
